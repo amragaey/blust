@@ -1,5 +1,5 @@
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg"><img alt="blust" src="docs/assets/logo-light.svg" width="380"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg"><img alt="Blust" src="docs/assets/logo-light.svg" width="380"></picture>
 </p>
 
 <h1 align="center">Routes go brrr.</h1>
