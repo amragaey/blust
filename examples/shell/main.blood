@@ -1,0 +1,48 @@
+/// A database and an access log: the I/O lives in a layer around the Blust app.
+namespace shell
+
+fn home(req: http.Request, mut res: blust.Res, state: ()) {
+    res.send("POST /notes to add a note, GET /notes to count them\n")
+}
+
+fn site() -> blust.App<()> {
+    let app = blust.App.new(())
+    app.get("/", home)
+    let _built: Option<()> = try app.build()
+    app
+}
+
+layer Shell(move app: blust.App<()>, database: str): http.App needs { std.sys.Fs, std.sys.Stdio } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        blust.catch_all(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        let started = std.perf.now_ns()
+        let path = blust.path(req)
+        let res = if path == "/notes" {
+            let count: Option<str> = try notes(database, req.head.method == .Post)
+            if count is .Some(n) { http.Response.ok(n) } else { http.Response.status(500u16) }
+        } else {
+            app.respond(mut req)
+        }
+        std.sys.Stdio.eprintln("${res.status} ${path} ${(std.perf.now_ns() - started) / 1000u64}us")
+        res
+    }
+}
+
+fn notes(database: str, add: bool) -> str needs { std.sys.Fs } fails { bsqlite.Error } {
+    let db = bsqlite.Database.open_rw(database)?
+    defer db.close()
+    let _ = db.exec("create table if not exists notes (id integer primary key)")?
+    if add { let _ = db.exec("insert into notes default values")? }
+    let rows = db.query("select count(*) from notes")?
+    let n = if rows.cell(0u64, 0u64) is .Some(cell) { cell.as_i64() ?? 0 } else { 0 }
+    "${n}\n"
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Shell(site(), "notes.db") } {
+        http.serve(3000)?
+    }
+}
