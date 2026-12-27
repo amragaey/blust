@@ -106,6 +106,9 @@ Add a `Dep` like the ones in `package.blood`, with `path: "cells/<name>"`, then 
 | `blust.files` | implement `blust.files.Source` (`fn file(state: Self, path: str) -> Option<str>`) |
 | `blust.ratelimit` | implement `blust.ratelimit.Limited` (below), `app.use(blust.ratelimit.throttle)`. One bucket for all clients. Also add `Dep { name: "ratelimit", source: .Blood }` |
 
+CORS only tells browsers who may read a response; the request still runs. Use `blust.auth` to
+refuse callers.
+
 A trait is implemented like this:
 
 ```blood
@@ -222,6 +225,13 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 Log requests in `handle` with `std.sys.Stdio.eprintln`. Keep it this shape: a `return`, a `try` on
 one function that does the fallible work, and `defer shut_down(move app)`. Other ways of writing
 a layer often fail to compile. The `pg` and `redis` packages ship with Blood too.
+
+`app.inject` skips layers. Test the function that does the database work, with a file in a
+temporary directory: `let dir = std.r#test.TempDir.new()?` followed by
+`defer std.r#test.TempDir.close_quiet(move dir)`, inside `provide { std.sys.Host }`.
+
+In Docker the server runs as `nobody` and can write only to `/data`: set `DB_PATH=/data/app.db`
+and mount a volume there.
 
 ## Not available
 

@@ -17,6 +17,7 @@ RUN blood pkg fetch && blood build --release app.main -o /server
 
 FROM ubuntu:24.04
 COPY --from=build /server /server
+RUN mkdir /data && chown nobody /data
 USER nobody
 EXPOSE 8080
 ENTRYPOINT ["/server"]
