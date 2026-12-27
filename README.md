@@ -35,29 +35,29 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/throughput-json-dark.svg">
-  <img alt="JSON requests per second: Blust 228k, Axum 218k, Fastify 151k, Gin 145k, Hono 141k, Express 94k, FastAPI 14k" src="docs/assets/throughput-json-light.svg" width="760">
+  <img alt="JSON requests per second: Blust 230k, Axum 223k, Fastify 155k, Gin 144k, Hono 142k, Express 95k, FastAPI 15k" src="docs/assets/throughput-json-light.svg" width="760">
 </picture>
 
 <br><br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/footprint-dark.svg">
-  <img alt="Memory: Blust 2.3 MiB against 13 to 117 MiB. First response: Blust 11 ms, Axum and Gin 8 ms, others 42 to 181 ms" src="docs/assets/footprint-light.svg" width="760">
+  <img alt="Memory: Blust 2.3 MiB against 13 to 116 MiB. First response: Blust 14 ms, Axum and Gin 9 ms, others 42 to 176 ms" src="docs/assets/footprint-light.svg" width="760">
 </picture>
 
 | Framework | Language | Plaintext req/s | JSON req/s | p99 ms (JSON) | Memory MiB | First response ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **Blust** | Blood | **242,458** | **227,960** | 0.49 | **2.3** | 11 |
-| Axum | Rust | 221,807 | 218,086 | **0.38** | 13.0 | **8** |
-| Fastify | Node | 158,528 | 151,277 | 0.81 | 112.4 | 61 |
-| Gin | Go | 150,098 | 144,579 | 0.90 | 16.0 | **8** |
-| Hono | Node | 154,205 | 141,356 | 0.87 | 108.0 | 42 |
-| Express | Node | 102,329 | 93,961 | 1.30 | 116.6 | 53 |
-| FastAPI | Python | 20,144 | 14,339 | 8.69 | 45.1 | 181 |
+| **Blust** | Blood | **240,294** | **229,895** | 0.49 | **2.3** | 14 |
+| Axum | Rust | 227,303 | 223,299 | **0.38** | 12.9 | **9** |
+| Fastify | Node | 161,885 | 155,062 | 0.80 | 114.8 | 65 |
+| Gin | Go | 152,964 | 143,988 | 0.89 | 16.0 | **9** |
+| Hono | Node | 155,616 | 142,106 | 0.87 | 105.1 | 42 |
+| Express | Node | 104,038 | 95,371 | 1.30 | 115.9 | 49 |
+| FastAPI | Python | 21,044 | 14,888 | 8.38 | 44.8 | 176 |
 
 On JSON that is **2.4× Express**, and a nose ahead of **Axum**, which has the better p99.
 
-**Reference machine:** Apple M4 Max, macOS 15.8.3, 2026-12-26. One core per server, 64
+**Reference machine:** Apple M4 Max, macOS 15.8.3, 2026-12-27. One core per server, 64
 keep-alive connections over loopback, logging off, median of 5 rounds. Two trivial routes: no
 database, TLS or large bodies, so your app will not behave like this. Hono ran on Node.
 
@@ -94,7 +94,7 @@ Package {
     entry: "myapp.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "blust", source: .Git { url: "https://github.com/blustdev/blust.git", tag: "v0.1.0", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", source: .Git { url: "https://github.com/blustdev/blust.git", tag: "v0.2.0", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     grants: [
         Grant { via: ["http", "schedule"], caps: [.Clock] }
