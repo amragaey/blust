@@ -1,0 +1,9 @@
+# Blust
+
+> Express-style web framework for the Blood language. Pre-alpha.
+
+- [Guide for AI agents](https://raw.githubusercontent.com/amragaey/blust/main/template/AGENTS.md): API, patterns, rules and limits. Read first.
+- [Starter template](https://github.com/amragaey/blust/tree/main/template): a working app to copy.
+- [Cells](https://raw.githubusercontent.com/amragaey/blust/main/docs/cells.md): optional packages.
+- [Known limits](https://raw.githubusercontent.com/amragaey/blust/main/docs/limitations.md)
+- [Production](https://raw.githubusercontent.com/amragaey/blust/main/docs/production.md)
