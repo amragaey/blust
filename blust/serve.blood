@@ -33,6 +33,11 @@ priv fn answer<S: ?Discard>(app: App<S>, router: http.Router, mut req: http.Requ
     }
     if !found {
         let wrong_method = allow.len() > 0
+        if !wrong_method && app.missing is .Some(run) {
+            res.status(404u16)
+            run(req, mut res, app.state)
+            return res.finish()
+        }
         res.status(if wrong_method { 405u16 } else { 404u16 })
         res.json(Problem { error: if wrong_method { "method_not_allowed" } else { "not_found" } })
         if wrong_method { res.set("allow", allow) }

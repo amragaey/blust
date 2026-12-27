@@ -1,0 +1,7 @@
+namespace blust
+
+/// Replaces the default JSON 404 for paths no route matches. The status starts at 404.
+/// A wrong method on a known path is still a 405. Middleware does not run.
+pub fn App.not_found<S: ?Discard>(mut app: App<S>, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.missing = .Some(handler)
+}
