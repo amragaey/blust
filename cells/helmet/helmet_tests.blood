@@ -1,0 +1,16 @@
+namespace helmet
+
+fn relaxed(req: http.Request, mut res: blust.Res, state: ()) {
+    res.set("X-Frame-Options", "SAMEORIGIN")
+}
+
+test "sets the headers, and a handler may override one" {
+    let app = blust.App.new(())
+    app.use(secure)
+    app.get("/", relaxed)
+    let res = app.inject(http.TestReq.get("/"))
+    assert res.header("x-content-type-options") == .Some("nosniff")
+    assert res.header("x-frame-options") == .Some("SAMEORIGIN")
+    assert app.inject(http.TestReq.get("/nope")).header("referrer-policy") != .None
+    app.close()
+}
