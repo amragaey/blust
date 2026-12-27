@@ -126,7 +126,7 @@ blood build --release greet.main -o greet && ./greet
 | Call | Does |
 | --- | --- |
 | `blust.App.new(state)` | Creates an app. `state` is passed to every handler |
-| `app.get` `post` `put` `patch` `delete` `(path, handler)` | Adds a route. Params as `:id` or `{id}` |
+| `app.get` `post` `put` `patch` `delete` `head` `options` `(path, handler)` | Adds a route. Params as `:id` or `{id}` |
 | `app.on(method, path, handler)` | Adds a route for any method |
 | `app.use(handler)` | Adds middleware, run in order before every matched route |
 | `app.docs(title)` | Serves `/openapi.json` and `/docs`, behind your middleware |
