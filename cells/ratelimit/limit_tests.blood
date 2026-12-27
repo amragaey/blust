@@ -1,0 +1,27 @@
+namespace blustlimit
+
+struct Site {
+    bucket: ratelimit.AtomicLimiter,
+}
+
+impl Limited for Site {
+    fn limiter(state: Self) -> view ratelimit.AtomicLimiter {
+        state.bucket
+    }
+}
+
+fn hello(req: http.Request, mut res: blust.Res, state: Site) {
+    res.send("hi")
+}
+
+test "a burst of two, then 429" {
+    let bucket = ratelimit.AtomicLimiter.new(ratelimit.Config.per_second(1u64, 2u64))
+    let app = blust.App.new(Site { bucket })
+    app.use(throttle)
+    app.get("/", hello)
+    assert app.inject(http.TestReq.get("/")).status == 200
+    assert app.inject(http.TestReq.get("/")).status == 200
+    let limited = app.inject(http.TestReq.get("/"))
+    assert limited.status == 429 && limited.header("retry-after") == .Some("1")
+    let _ = app.close()
+}

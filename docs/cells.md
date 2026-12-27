@@ -4,7 +4,7 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 
 | Kind | Purpose | Plugs into | Cells |
 |---|---|---|---|
-| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet, auth, jwt, compress |
+| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet, auth, jwt, compress, ratelimit |
 | Codecs | Serialization and parsing | functions you call in a handler | form |
 | Plugins | Extra capabilities | routes or middleware | files |
 | Connectors | External services and databases | your own layer around `app.respond` | [example](../examples/shell) |
@@ -44,6 +44,7 @@ requires `exp` and `sub`, and hands the subject to your handler as `res.local("s
 | `blust-files` | `app.use(blustfiles.serve)` | Implement `blustfiles.Source` on your state; ETag and 304 included |
 | `blust-form` | `blustform.field(req, "name")` | URL-encoded form fields |
 | `blust-compress` | `app.after(blustgzip.gzip)` | Text bodies of 1 KiB or more |
+| `blust-ratelimit` | `app.use(blustlimit.throttle)` | One token bucket for the whole server; implement `blustlimit.Limited` |
 
 ## Write one
 
