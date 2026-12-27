@@ -1,0 +1,82 @@
+namespace blust
+
+priv fn require_key(req: http.Request, mut res: Res, key: str) {
+    if (req.header("x-key") ?? "") == key {
+        res.next()
+    } else {
+        res.status(401u16)
+        res.send("no key")
+    }
+}
+
+priv fn pair(req: http.Request, mut res: Res, key: str) {
+    res.send("${param(req, "user")}/${param(req, "post")}/${param(req, "nope")}")
+}
+
+priv fn page(req: http.Request, mut res: Res, key: str) {
+    res.html("<h1>hi</h1>")
+}
+
+priv fn demo() -> App<str> {
+    let app = App.new("s3cret")
+    app.use(require_key)
+    app.get("/users/:user/posts/{post}", pair)
+    app.get("/page", page)
+    app
+}
+
+test "middleware that does not call next ends the request" {
+    let app = demo()
+    let refused = app.inject(http.TestReq.get("/page"))
+    assert refused.status == 401 && text(refused) == "no key"
+    let allowed = app.inject(http.TestReq.get("/page").header("x-key", "s3cret"))
+    assert allowed.status == 200 && text(allowed) == "<h1>hi</h1>"
+    assert allowed.content_type == "text/html; charset=utf-8"
+    let _ = app.close()
+}
+
+test "parameters are read by name, in either syntax" {
+    let app = demo()
+    let res = app.inject(http.TestReq.get("/users/ada/posts/7").header("x-key", "s3cret"))
+    assert text(res) == "ada/7/"
+    let _ = app.close()
+}
+
+test "a route conflict is reported, not served" {
+    let app = App.new(())
+    app.get("/a/:x", nothing)
+    app.get("/a/:y", nothing)
+    assert app.inject(http.TestReq.get("/a/1")).status == 500
+    app.close()
+}
+
+priv fn nothing(req: http.Request, mut res: Res, state: ()) {}
+
+priv fn search(req: http.Request, mut res: Res, state: ()) {
+    res.send("${query(req, "q")}|${query(req, "page")}")
+}
+
+test "query parameters are decoded, and absent ones are empty" {
+    let app = App.new(())
+    app.get("/search", search)
+    assert text(app.inject(http.TestReq.get("/search?q=a+b%21&x=1"))) == "a b!|"
+    assert text(app.inject(http.TestReq.get("/search?page=2"))) == "|2"
+    assert text(app.inject(http.TestReq.get("/search"))) == "|"
+    app.close()
+}
+
+test "docs list every route once, with path parameters, behind middleware" {
+    let app = demo()
+    app.docs("Demo \"API\"")
+    assert app.inject(http.TestReq.get("/openapi.json")).status == 401
+    let spec = app.inject(http.TestReq.get("/openapi.json").header("x-key", "s3cret"))
+    let body = text(spec)
+    assert spec.status == 200 && spec.content_type == "application/json"
+    assert body.contains("\"title\":\"Demo \\\"API\\\"\"")
+    assert body.contains("\"/users/{user}/posts/{post}\":{\"get\":")
+    assert body.contains("{\"name\":\"post\",\"in\":\"path\"")
+    assert !body.contains("\"/docs\"")
+    let page = app.inject(http.TestReq.get("/docs").header("x-key", "s3cret"))
+    assert page.status == 200 && text(page).contains("/page")
+    let _ = app.close()
+}

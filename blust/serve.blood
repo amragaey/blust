@@ -1,0 +1,137 @@
+namespace blust
+
+priv fn compile<S: ?Discard>(app: App<S>) -> http.Router fails { http.RouteConflict } {
+    let b = http.RouterBuilder.new()
+    for i in 0..app.routes.len() {
+        b.add(app.routes[i].method, app.routes[i].pattern, i.to_u32())?
+    }
+    b.compile()?
+}
+
+/// Matches the request, runs middleware and the handler, and returns the response.
+priv fn answer<S: ?Discard>(app: App<S>, router: http.Router, mut req: http.Request) -> http.Response {
+    let spans: [http.ParamSpan; 16] = [http.ParamSpan { off: 0u32, len: 0u32 }; 16]
+    let res = Res.new()
+    // Where the path starts in the receive buffer, which parameter spans are relative to.
+    let start: u64 = if req.head.authority.len == 0u32 {
+        req.head.target.off.to_u64()
+    } else {
+        req.head.authority.off.to_u64() + req.head.authority.len.to_u64()
+    }
+    let route: u64 = 0
+    let allow: str = ""
+    let found = false
+    let count: u8 = 0
+    match router.match_bytes(req.head.method, http.path_bytes(req.rx.view_of(), req.head), mut spans) {
+        .Found { index, param_count } => {
+            found = true
+            route = index
+            count = param_count
+        }
+        .WrongMethod { allow: methods } => { allow = methods.to_owned() }
+        .NotFound => {}
+    }
+    if !found {
+        let wrong_method = allow.len() > 0
+        res.status(if wrong_method { 405u16 } else { 404u16 })
+        res.json(Problem { error: if wrong_method { "method_not_allowed" } else { "not_found" } })
+        if wrong_method { res.set("allow", allow) }
+        return res.finish()
+    }
+
+    req.route_id = route.to_u32()
+    req.match_status = 200u16
+    req.param_count = count
+    for i in 0..count.to_u64() {
+        req.params[i] = std.bytes.Span { off: (start + spans[i].off.to_u64()).to_u32(), len: spans[i].len }
+    }
+    req.pattern = app.routes[route].pattern.clone()
+
+    for i in 0..app.middleware.len() {
+        res.proceed = false
+        let run = app.middleware[i]
+        run(req, mut res, app.state)
+        if !res.proceed { return res.finish() }
+    }
+    if app.title != "" && req.pattern == "/openapi.json" {
+        res.out = http.Response.text(res.code, openapi(app)).with_content_type("application/json")
+    } else if app.title != "" && req.pattern == "/docs" {
+        res.html(docs_page(app))
+    } else {
+        let run = app.routes[route].handler
+        run(req, mut res, app.state)
+    }
+    res.finish()
+}
+
+impl<S: ?Discard> http.Handler for App<S> {
+    fn check_head(mut app: Self, head: http.RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool {
+        true
+    }
+
+    fn handle(mut app: Self, wire: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
+        let buffer = std.mem.replace(mut app.scratch, std.bytes.Bytes.new())
+        buffer.clear()
+        buffer.push_bytes(rx)
+        let req = http.Request.from_wire(wire, move buffer)
+        let res = if app.router is .Some(router) {
+            answer(app, router, mut req)
+        } else {
+            http.Response.status(503u16)
+        }
+        let mode: http.BodyMode = if wire.head.method == .Head { .HeadOnly } else { .Full }
+        http.write_response(mut tx, move res, date, close, mode)
+        app.scratch = req.into_rx()
+    }
+}
+
+/// Serves `app` on 127.0.0.1 until Ctrl-C or SIGTERM, letting open requests finish.
+pub fn App.listen<S: ?Discard>(mut app: App<S>, port: u16)
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals }
+    fails { std.sys.IoError, http.RouteConflict }
+{
+    app.router = .Some(compile(app)?)
+    let listener = http.listen(port)?
+    defer { std.sys.Net.close(move listener) ?? () }
+    let signals = std.sys.Signals.open([.Int, .Term])?
+    defer signals.close() ?? ()
+    http.serve_on_signals_handler_plain(listener, mut app, signals, http.ServeOptions {})?
+}
+
+/// Runs one request through the app without a socket, for tests:
+/// `app.inject(http.TestReq.get("/")).status`.
+///
+/// It never fails, so a test cannot return early while still holding the app. A route
+/// conflict or an unsendable request comes back as a 500 that says so.
+pub fn App.inject<S: ?Discard>(app: App<S>, request: http.TestReq) -> http.Response {
+    let router = match try compile(app) {
+        .Ok(router) => router,
+        .Err(_) => return http.Response.text(500u16, "route conflict"),
+    }
+    let bytes = match try request.to_http1_bytes() {
+        .Ok(bytes) => bytes,
+        .Err(_) => return http.Response.text(500u16, "request cannot be sent"),
+    }
+    let rx = std.bytes.Bytes.new()
+    rx.push_bytes(bytes.view_of())
+    let scan: u64 = 0
+    match http.next_request(rx.view_of(), mut scan, 1048576u64) {
+        .Whole { req: wire } => {
+            let req = http.Request.from_wire(wire, move rx)
+            answer(app, router, mut req)
+        }
+        _ => http.Response.status(400u16),
+    }
+}
+
+/// The text of a response built by a handler, for tests.
+pub fn text(res: http.Response) -> str {
+    match res.body {
+        .Text(t) => t.clone(),
+        .Bytes(b) => match try std.text.from_utf8(b) {
+            .Ok(t) => t,
+            .Err(_) => "<binary>",
+        },
+        _ => "",
+    }
+}

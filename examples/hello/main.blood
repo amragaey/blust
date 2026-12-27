@@ -1,0 +1,13 @@
+namespace hello
+
+fn hello(req: http.Request, mut res: blust.Res, state: ()) {
+    res.send("Hello, World!")
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let app = blust.App.new(())
+        app.get("/", hello)
+        app.listen(3000u16)?
+    }
+}

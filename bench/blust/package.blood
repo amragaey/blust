@@ -1,0 +1,6 @@
+Package {
+    name: "benchblust"
+    version: "0.1.0"
+    entry: "benchblust.main"
+    deps: [Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }, Dep { name: "blust", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }]
+}

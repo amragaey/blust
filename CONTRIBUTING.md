@@ -1,0 +1,40 @@
+# Contributing to Blust
+
+Thanks for being here this early.
+
+## The flow
+
+`main` is locked. Nobody pushes to it directly, maintainers included.
+
+1. **Open an issue first** for any new feature. We agree on the shape before you write it.
+   Small bug fixes and typos can go straight to a pull request.
+2. **Branch** from `main`: `feat/router-mount`, `fix/query-decoding`, `docs/quickstart`.
+3. **Write the test**, then the code.
+4. **Open a pull request** that says `Closes #123`. CI must be green and every review thread
+   resolved.
+5. We **squash merge**, so the pull request title becomes the commit message.
+
+## Run it locally
+
+Install [Blood v0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), then:
+
+```sh
+blood pkg fetch
+blood check && blood lint && blood test
+```
+
+## What we say yes to
+
+- It reads like something an Express user would guess.
+- It costs nothing for people who don't use it.
+- It has a test.
+- It does not make the README claim something we haven't measured.
+
+## Performance changes
+
+Run `sh bench/build.sh && python3 -I bench/run.py` on the same machine before and after, and
+paste both JSON tables into the pull request.
+
+## Security
+
+Please report vulnerabilities through GitHub's private security advisories, not public issues.

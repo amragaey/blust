@@ -1,0 +1,72 @@
+namespace users
+
+@derive(std.Json, Eq, Show)
+struct User { id: u64, name: str }
+
+@derive(std.Json)
+struct NewUser { name: str }
+
+/// Every handler receives this, so every request sees the same list.
+struct Db { users: std.sync.Mutex<Vec<User>> }
+
+fn Db.close(move db: Db) {
+    let Db { users } = move db
+    let _ = users.into_inner()
+}
+
+fn powered_by(req: http.Request, mut res: blust.Res, db: Db) {
+    res.set("x-powered-by", "blust")
+    res.next()
+}
+
+fn home(req: http.Request, mut res: blust.Res, db: Db) {
+    res.send("Hello from Blust\n")
+}
+
+fn show_user(req: http.Request, mut res: blust.Res, db: Db) {
+    let id = std.num.parse_u64(blust.param(req, "id")) ?? 0u64
+    let found = db.users.with { us => us.find({ u => u.id == id }) }
+    if found is .Some(user) {
+        res.json(user)
+    } else {
+        res.status(404u16)
+        res.send("no such user\n")
+    }
+}
+
+fn create_user(req: http.Request, mut res: blust.Res, db: Db) {
+    let input: Option<NewUser> = blust.body<NewUser>(req)
+    if input is .Some(new) {
+        let made = db.users.with { mut us =>
+            let user = User { id: us.len() + 1u64, name: new.name.clone() }
+            us.push(user.clone())
+            user
+        }
+        res.status(201u16)
+        res.json(made)
+    } else {
+        res.status(400u16)
+        res.send("expected a JSON body with a name\n")
+    }
+}
+
+fn app() -> blust.App<Db> {
+    let db = Db { users: std.sync.Mutex.new<Vec<User>>([User { id: 1u64, name: "Ada" }]) }
+    let app = blust.App.new(move db)
+    app.use(powered_by)
+    app.get("/", home)
+    app.get("/users/:id", show_user)
+    app.post("/users", create_user)
+    app
+}
+
+pub fn main() {
+    provide { std.sys.Host } {
+        std.sys.Stdio.eprintln("http://127.0.0.1:3000")
+        let server = app()
+        // Release the state whether or not the server could start.
+        let served: Option<()> = try server.listen(3000u16)
+        server.close().close()
+        if served is .None { std.sys.Stdio.eprintln("could not serve on port 3000") }
+    }
+}

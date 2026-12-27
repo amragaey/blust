@@ -1,0 +1,27 @@
+namespace benchraw
+
+@derive(std.Json)
+struct User { id: u64, name: str }
+
+@derive(http.Api)
+service Api {
+    @http.get(path: "/")
+    fn hello() -> str
+
+    @http.get(path: "/users/{id}")
+    fn user(id: u64) -> User fails { std.NotFound }
+}
+
+layer Live: Api {
+    fn hello() -> str { "Hello, World!" }
+    fn user(id: u64) -> User fails { std.NotFound } {
+        if id != 42u64 { fail std.NotFound {} }
+        User { id, name: "Ada" }
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Live, Api.Http.App } {
+        http.serve(18090)?
+    }
+}

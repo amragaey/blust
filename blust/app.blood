@@ -1,0 +1,81 @@
+/// Blust: Express-style routing for Blood, on top of the first-party `http` package.
+namespace blust
+
+struct Route<S> {
+    method: http.Method,
+    pattern: str,
+    handler: fn(http.Request, mut Res, S) -> (),
+}
+
+/// Routes, middleware and the state every handler receives.
+pub struct App<S> {
+    priv routes: Vec<Route<S>>,
+    priv middleware: Vec<fn(http.Request, mut Res, S) -> ()>,
+    priv state: S,
+    /// Set by `listen`, which compiles the routes before serving.
+    priv router: Option<http.Router>,
+    /// Each request's bytes are copied here; the buffer is reused between requests.
+    priv scratch: std.bytes.Bytes,
+    /// Set by `docs`; empty means the docs routes do not exist.
+    priv title: str,
+}
+
+pub fn App.new<S: ?Discard>(move state: S) -> App<S> {
+    App { routes: [], middleware: [], state, router: .None, scratch: std.bytes.Bytes.new(), title: "" }
+}
+
+/// Runs `handler` before every matched route, in the order added. It must call
+/// `res.next()` to continue; otherwise what it wrote to `res` is the response.
+pub fn App.use<S: ?Discard>(mut app: App<S>, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.middleware.push(handler)
+}
+
+/// Registers `handler` for any method. `path` may use `:name` or `{name}` for parameters.
+pub fn App.on<S: ?Discard>(mut app: App<S>, method: http.Method, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.routes.push(Route { method, pattern: braces(path), handler })
+}
+
+pub fn App.get<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.on(.Get, path, handler)
+}
+
+pub fn App.post<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.on(.Post, path, handler)
+}
+
+pub fn App.put<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.on(.Put, path, handler)
+}
+
+pub fn App.patch<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.on(.Patch, path, handler)
+}
+
+pub fn App.delete<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.on(.Delete, path, handler)
+}
+
+/// `/users/:id` becomes `/users/{id}`.
+priv fn braces(path: str) -> str {
+    let out: str = ""
+    let first = true
+    for segment in path.split("/") {
+        if !first { out.push("/") }
+        first = false
+        if segment.starts_with(":") {
+            out.push("{")
+            out.push(segment[1..])
+            out.push("}")
+        } else {
+            out.push(segment)
+        }
+    }
+    out
+}
+
+/// Gives the state back. Needed only when the state owns something that must be released,
+/// such as a `std.sync.Mutex`: Blood will not let such a value be silently dropped.
+pub fn App.close<S: ?Discard>(move app: App<S>) -> S {
+    let App { routes: _, middleware: _, state, router: _, scratch: _, title: _ } = move app
+    state
+}

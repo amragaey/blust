@@ -1,0 +1,15 @@
+namespace users
+
+fn echo(req: http.Request, mut res: blust.Res, state: ()) {
+    res.redirect("/next\r\nx-evil: 1")
+    res.set("x-echo", "a\r\nx-evil: 1")
+}
+
+test "a header value containing CR or LF is dropped, not sent" {
+    let app = blust.App.new(())
+    app.get("/", echo)
+    let res = app.inject(http.TestReq.get("/"))
+    assert res.header("x-evil") == .None
+    assert res.headers == ""
+    app.close()
+}

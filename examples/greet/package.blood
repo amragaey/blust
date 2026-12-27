@@ -1,0 +1,9 @@
+Package {
+    name: "greet"
+    version: "0.1.0"
+    entry: "greet.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] },
+        Dep { name: "blust", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] },
+    ]
+}

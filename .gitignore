@@ -1,0 +1,10 @@
+.toolchain/
+bench/.deps/
+bench/node/node_modules/
+bench/python/.venv/
+bench/rust/target/
+.DS_Store
+__pycache__/
+# local only
+launch/
+scripts/

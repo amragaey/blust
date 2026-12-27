@@ -1,0 +1,91 @@
+/// Auto docs: an OpenAPI document and a plain route list, built from the registered routes.
+namespace blust
+
+/// Serves `/openapi.json` and `/docs`. Off unless you call it. Middleware runs first, so an
+/// auth check also guards the docs.
+///
+/// Routes are registered at run time, so the document has paths, methods and path
+/// parameters, but no body or response schemas.
+pub fn App.docs<S: ?Discard>(mut app: App<S>, title: str) {
+    app.title = title.clone()
+    app.on(.Get, "/openapi.json", documented)
+    app.on(.Get, "/docs", documented)
+}
+
+/// Stands in for the two docs routes; `answer` writes their bodies.
+priv fn documented<S: ?Discard>(req: http.Request, mut res: Res, state: S) {}
+
+priv fn verb(method: http.Method) -> str {
+    match method {
+        .Get => "get",
+        .Post => "post",
+        .Put => "put",
+        .Patch => "patch",
+        .Delete => "delete",
+        _ => "",
+    }
+}
+
+/// Every documented path once, in registration order.
+priv fn paths<S: ?Discard>(app: App<S>) -> Vec<str> {
+    let out: Vec<str> = []
+    for i in 0..app.routes.len() {
+        let path = app.routes[i].pattern.clone()
+        if path != "/openapi.json" && path != "/docs" && !out.contains(path) { out.push(path) }
+    }
+    out
+}
+
+priv fn openapi<S: ?Discard>(app: App<S>) -> str {
+    let out = "{\"openapi\":\"3.1.0\",\"info\":{\"title\":${quote(app.title)},\"version\":\"0\"},\"paths\":{"
+    let first_path = true
+    for path in paths(app) {
+        if !first_path { out.push(",") }
+        first_path = false
+        let parameters: str = ""
+        for segment in path.split("/") {
+            if segment.starts_with("{") && segment.ends_with("}") {
+                if parameters.len() > 0 { parameters.push(",") }
+                let name = segment[1..segment.len() - 1]
+                parameters.push("{\"name\":${quote(name)},\"in\":\"path\",\"required\":true,\"schema\":{\"type\":\"string\"}}")
+            }
+        }
+        out.push("${quote(path)}:{")
+        let first_method = true
+        for i in 0..app.routes.len() {
+            let method = verb(app.routes[i].method)
+            if app.routes[i].pattern == path && method != "" {
+                if !first_method { out.push(",") }
+                first_method = false
+                out.push("${quote(method)}:{\"parameters\":[${parameters}],\"responses\":{\"default\":{\"description\":\"response\"}}}")
+            }
+        }
+        out.push("}")
+    }
+    out.push("}}")
+    out
+}
+
+priv fn docs_page<S: ?Discard>(app: App<S>) -> str {
+    let title = escape(app.title)
+    let out = "<!doctype html><meta charset=utf-8><title>${title}</title><body style=\"font:16px system-ui;margin:3rem\"><h1>${title}</h1><ul>"
+    for path in paths(app) {
+        for i in 0..app.routes.len() {
+            if app.routes[i].pattern == path {
+                out.push("<li><code><b>${verb(app.routes[i].method)}</b> ${escape(path)}</code></li>")
+            }
+        }
+    }
+    out.push("</ul><p><a href=\"/openapi.json\">openapi.json</a></p>")
+    out
+}
+
+/// `text` as a JSON string. Control characters are dropped.
+priv fn quote(text: str) -> str {
+    let safe = text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "").replace("\r", "").replace("\t", " ")
+    "\"${safe}\""
+}
+
+priv fn escape(text: str) -> str {
+    text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+}

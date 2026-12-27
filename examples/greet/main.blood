@@ -1,0 +1,32 @@
+namespace greet
+
+@derive(std.Json)
+struct Greeting { hello: str, lang: str }
+
+fn stamp(req: http.Request, mut res: blust.Res, name: str) {
+    res.set("x-powered-by", name)
+    res.next()
+}
+
+fn greet(req: http.Request, mut res: blust.Res, name: str) {
+    res.json(Greeting { hello: blust.param(req, "who"), lang: blust.query(req, "lang") })
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let app = blust.App.new("blust")
+        app.use(stamp)
+        app.get("/hello/:who", greet)
+        app.docs("Greeter") // GET /docs and /openapi.json
+        app.listen(3000u16)?
+    }
+}
+
+test "greets in-process, without a socket" {
+    let app = blust.App.new("blust")
+    app.use(stamp)
+    app.get("/hello/:who", greet)
+    let res = app.inject(http.TestReq.get("/hello/ada?lang=en"))
+    assert res.status == 200 && blust.text(res) == "{\"hello\":\"ada\",\"lang\":\"en\"}"
+    let _ = app.close()
+}

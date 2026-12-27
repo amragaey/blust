@@ -1,0 +1,47 @@
+namespace blust
+
+/// The path parameter called `name`, or "" when the route has no such parameter.
+pub fn param(req: http.Request, name: str) -> str {
+    // Scans the route pattern in place: no allocation until the value is copied out.
+    let index: u64 = 0
+    let open: u64 = 0
+    for i in 0..req.pattern.len() {
+        if req.pattern[i..i + 1] == "{" {
+            open = i + 1
+        } else if req.pattern[i..i + 1] == "}" {
+            if req.pattern[open..i] == name { return (req.param(index) ?? "").clone() }
+            index += 1u64
+        }
+    }
+    ""
+}
+
+/// The decoded query parameter called `name`, as in `/search?q=blood`, or "" when it is
+/// absent or badly encoded.
+pub fn query(req: http.Request, name: str) -> str {
+    let start = req.head.target.off.to_u64()
+    let end = start + req.head.target.len.to_u64()
+    for i in start..end {
+        let mark: u8 = '?'
+        if req.rx.byte(i) == mark {
+            let text = match try std.text.from_utf8(req.rx.view_of()[i + 1..end].to_vec()) {
+                .Ok(text) => text,
+                .Err(_) => return "",
+            }
+            let value: Option<str> = try std.url.query_param(text, name)
+            return value ?? ""
+        }
+    }
+    ""
+}
+
+/// The JSON body as `T`; `None` when the request is not `application/json` or does not
+/// decode. Checking the type stops a cross-site `text/plain` form post being read as JSON.
+pub fn body<T: std.Json>(req: http.Request) -> Option<T> {
+    let content_type = std.text.lower(req.header("content-type") ?? "")
+    if !content_type.starts_with("application/json") { return .None }
+    match try req.json<T>() {
+        .Ok(value) => .Some(value),
+        .Err(_) => .None,
+    }
+}

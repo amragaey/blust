@@ -1,0 +1,59 @@
+namespace blust
+
+@derive(std.Json)
+struct Problem { error: str }
+
+/// The response a handler builds. Nothing is sent until the handler returns;
+/// the last body written wins.
+pub struct Res {
+    priv out: http.Response,
+    priv headers: Vec<(str, str)>,
+    priv code: u16,
+    priv proceed: bool,
+}
+
+pub fn Res.new() -> Res {
+    Res { out: http.Response.empty(200u16), headers: [], code: 200u16, proceed: false }
+}
+
+/// Sets the status of whatever is sent.
+pub fn Res.status(mut res: Res, code: u16) {
+    res.code = code
+}
+
+pub fn Res.send(mut res: Res, move text: str) {
+    res.out = http.Response.text(res.code, text)
+}
+
+pub fn Res.json<T: std.Json>(mut res: Res, value: T) {
+    res.out = http.Response.json(res.code, value)
+}
+
+pub fn Res.html(mut res: Res, move markup: str) {
+    res.out = http.Response.text(res.code, markup).with_content_type("text/html; charset=utf-8")
+}
+
+/// Sets a response header.
+pub fn Res.set(mut res: Res, name: str, value: str) {
+    res.headers.push((name.clone(), value.clone()))
+}
+
+pub fn Res.redirect(mut res: Res, location: str) {
+    res.code = 302u16
+    res.out = http.Response.empty(302u16)
+    res.set("location", location)
+}
+
+/// In middleware: continue to the next middleware, then the route.
+pub fn Res.next(mut res: Res) {
+    res.proceed = true
+}
+
+pub fn Res.finish(move res: Res) -> http.Response {
+    let Res { out, headers, code, proceed: _ } = move res
+    out.status = code
+    for header in headers {
+        out = out.with_header(header.0, header.1)
+    }
+    out
+}

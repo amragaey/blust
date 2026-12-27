@@ -1,0 +1,26 @@
+namespace benchblust
+
+@derive(std.Json)
+struct User { id: u64, name: str }
+
+fn hello(req: http.Request, mut res: blust.Res, state: ()) {
+    res.send("Hello, World!")
+}
+
+fn user(req: http.Request, mut res: blust.Res, state: ()) {
+    let id = std.num.parse_u64(blust.param(req, "id")) ?? 0u64
+    if id == 42u64 {
+        res.json(User { id, name: "Ada" })
+    } else {
+        res.status(404u16)
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let app = blust.App.new(())
+        app.get("/", hello)
+        app.get("/users/:id", user)
+        app.listen(18090u16)?
+    }
+}

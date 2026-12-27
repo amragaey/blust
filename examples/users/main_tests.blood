@@ -1,0 +1,30 @@
+namespace users
+
+test "routes, params, state and middleware" {
+    let app = app()
+    let home = app.inject(http.TestReq.get("/"))
+    assert home.status == 200 && blust.text(home) == "Hello from Blust\n"
+    assert home.header("x-powered-by") == .Some("blust")
+
+    let ada = app.inject(http.TestReq.get("/users/1?verbose=1"))
+    assert ada.status == 200 && blust.text(ada) == r#"{"id":1,"name":"Ada"}"#
+    assert app.inject(http.TestReq.get("/users/9")).status == 404
+    assert app.inject(http.TestReq.get("/users/abc")).status == 404
+
+    let made = app.inject(http.TestReq.post("/users").body_json(r#"{"name":"Grace"}"#))
+    assert made.status == 201 && blust.text(made) == r#"{"id":2,"name":"Grace"}"#
+    assert blust.text(app.inject(http.TestReq.get("/users/2"))) == r#"{"id":2,"name":"Grace"}"#
+
+    let plain = app.inject(http.TestReq.post("/users").header("content-type", "text/plain").body_text(r#"{"name":"Eve"}"#))
+    assert plain.status == 400
+    app.close().close()
+}
+
+test "unknown paths and wrong methods" {
+    let app = app()
+    let missing = app.inject(http.TestReq.get("/nope"))
+    assert missing.status == 404 && blust.text(missing) == r#"{"error":"not_found"}"#
+    let wrong = app.inject(http.TestReq.delete("/users"))
+    assert wrong.status == 405 && wrong.header("allow") == .Some("POST")
+    app.close().close()
+}

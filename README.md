@@ -1,0 +1,241 @@
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg"><img alt="blust" src="docs/assets/logo-light.svg" width="380"></picture>
+</p>
+
+<h1 align="center">Routes go brrr.</h1>
+
+<p align="center">
+  <b>A stupidly tiny web framework for <a href="https://github.com/anomalyco/blood">Blood</a>.</b><br>
+  Looks like Express. Serves 2.4× the requests.
+</p>
+
+<p align="center"><a href="https://github.com/blustdev/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/blustdev/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.23"><img alt="Blood 0.0.23" src="https://img.shields.io/badge/Blood-0.0.23-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
+
+<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#features">Features</a> · <a href="#api">API</a> · <a href="#coming-from-express">From Express</a> · <a href="#philosophy">Philosophy</a> · <a href="#contributing">Contributing</a></p>
+
+```blood
+namespace hello
+
+fn hello(req: http.Request, mut res: blust.Res, state: ()) {
+    res.send("Hello, World!")
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let app = blust.App.new(())
+        app.get("/", hello)
+        app.listen(3000u16)?
+    }
+}
+```
+
+## Benchmarks
+
+**Top throughput of the seven frameworks we measured, on 2.3 MiB of memory.**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/throughput-json-dark.svg">
+  <img alt="JSON requests per second: Blust 228k, Axum 218k, Fastify 151k, Gin 145k, Hono 141k, Express 94k, FastAPI 14k" src="docs/assets/throughput-json-light.svg" width="760">
+</picture>
+
+<br><br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/footprint-dark.svg">
+  <img alt="Memory: Blust 2.3 MiB against 13 to 117 MiB. First response: Blust 11 ms, Axum and Gin 8 ms, others 42 to 181 ms" src="docs/assets/footprint-light.svg" width="760">
+</picture>
+
+| Framework | Language | Plaintext req/s | JSON req/s | p99 ms (JSON) | Memory MiB | First response ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| **Blust** | Blood | **242,458** | **227,960** | 0.49 | **2.3** | 11 |
+| Axum | Rust | 221,807 | 218,086 | **0.38** | 13.0 | **8** |
+| Fastify | Node | 158,528 | 151,277 | 0.81 | 112.4 | 61 |
+| Gin | Go | 150,098 | 144,579 | 0.90 | 16.0 | **8** |
+| Hono | Node | 154,205 | 141,356 | 0.87 | 108.0 | 42 |
+| Express | Node | 102,329 | 93,961 | 1.30 | 116.6 | 53 |
+| FastAPI | Python | 20,144 | 14,339 | 8.69 | 45.1 | 181 |
+
+On JSON that is **2.4× Express**, and a nose ahead of **Axum**, which has the better p99.
+
+**Reference machine:** Apple M4 Max, macOS 15.8.3, 2026-12-26. One core per server, 64
+keep-alive connections over loopback, logging off, median of 5 rounds. Two trivial routes: no
+database, TLS or large bodies, so your app will not behave like this. Hono ran on Node.
+
+Don't trust us, run it: `sh bench/build.sh && python3 -I bench/run.py`
+([method](bench/README.md), [raw data](bench/results/runs.tsv)).
+
+## Features
+
+- **Express shape.** `app.get`, `app.use`, `res.json`, `res.next()`. You already know it.
+- **Native and small.** Compiles to one binary of under 1 MB. No runtime to install on the server.
+- **Auto docs.** One line, `app.docs("My API")`, gives you `/openapi.json` and `/docs`.
+- **Typed JSON.** `blust.body<T>(req)` hands you a `T` or nothing.
+- **Tests without sockets.** `app.inject(request)` runs the whole pipeline in-process.
+- **Explicit state.** Every handler receives it as an argument. No globals.
+- **Polite shutdown.** Ctrl-C and SIGTERM let open requests finish.
+- **Compiler-checked.** Blood won't let state that holds a lock be silently dropped, and each
+  package declares the host capabilities it uses.
+
+## Quickstart
+
+You need [Blood v0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23) on your
+`PATH`, and the Clang it asks for.
+
+### Add it to your app
+
+Blood has no central registry: packages are Git repositories pinned by tag. Run
+`blood new myapp`, then make `package.blood` look like this. Blood asks you to grant
+capabilities by hand, which is why they are all spelled out.
+
+```blood
+Package {
+    name: "myapp"
+    entry: "myapp.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", source: .Git { url: "https://github.com/blustdev/blust.git", tag: "v0.1.0", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+}
+```
+
+Put the hello world above in `main.blood` (use `namespace myapp`), then:
+
+```sh
+blood pkg lock && blood pkg fetch
+blood build --release myapp.main -o app && ./app
+```
+
+### Or hack on this repo
+
+```sh
+git clone https://github.com/blustdev/blust && cd blust
+blood pkg fetch && blood test
+blood build --release greet.main -o greet && ./greet
+# then: curl 'http://127.0.0.1:3000/hello/ada?lang=en'   and open /docs
+```
+
+## API
+
+**App**
+
+| Call | Does |
+| --- | --- |
+| `blust.App.new(state)` | Creates an app. `state` is passed to every handler |
+| `app.get` `post` `put` `patch` `delete` `(path, handler)` | Adds a route. Params as `:id` or `{id}` |
+| `app.on(method, path, handler)` | Adds a route for any method |
+| `app.use(handler)` | Adds middleware, run in order before every matched route |
+| `app.docs(title)` | Serves `/openapi.json` and `/docs`, behind your middleware |
+| `app.listen(port)` | Serves on `127.0.0.1` until Ctrl-C or SIGTERM |
+| `app.inject(request)` | Runs one request without a socket |
+| `app.close()` | Returns the state, when it holds something to release |
+
+**Handler:** `fn name(req: http.Request, mut res: blust.Res, state: S)`
+
+**Request**
+
+| Call | Returns |
+| --- | --- |
+| `blust.param(req, name)` | Path parameter, or `""` |
+| `blust.query(req, name)` | Decoded query parameter, or `""` |
+| `blust.body<T>(req)` | `.Some(T)` for a JSON body that matches, else `.None` |
+| `req.header(name)` | Request header, if present |
+
+**Response**
+
+| Call | Does |
+| --- | --- |
+| `res.status(code)` | Sets the status, such as `201u16` |
+| `res.send(text)` `res.json(value)` `res.html(markup)` | Sets the body. The last one wins |
+| `res.set(name, value)` | Sets a header. Values containing CR or LF are dropped |
+| `res.redirect(location)` | 302 |
+| `res.next()` | In middleware: carry on |
+
+### How a request flows
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg">
+  <img alt="request, router, middleware, handler, response" src="docs/assets/pipeline-light.svg" width="760">
+</picture>
+
+## Coming from Express
+
+<table>
+<tr><th>Express</th><th>Blust</th></tr>
+<tr><td>
+
+```js
+function stamp(req, res, next) {
+  res.set('x-powered-by', 'me')
+  next()
+}
+
+function greet(req, res) {
+  res.json({
+    hello: req.params.who,
+    lang: req.query.lang,
+  })
+}
+
+const app = express()
+app.use(stamp)
+app.get('/hello/:who', greet)
+app.listen(3000)
+```
+
+</td><td>
+
+```blood
+fn stamp(req: http.Request, mut res: blust.Res, name: str) {
+    res.set("x-powered-by", name)
+    res.next()
+}
+
+fn greet(req: http.Request, mut res: blust.Res, name: str) {
+    res.json(Greeting {
+        hello: blust.param(req, "who"),
+        lang: blust.query(req, "lang"),
+    })
+}
+
+let app = blust.App.new("me")
+app.use(stamp)
+app.get("/hello/:who", greet)
+app.listen(3000u16)?
+```
+
+</td></tr>
+</table>
+
+| In Express | In Blust |
+| --- | --- |
+| `next()` passed as an argument | `res.next()` |
+| `req.params.id`, `req.query.q` | `blust.param(req, "id")`, `blust.query(req, "q")` |
+| `express.json()` then `req.body` | `blust.body<T>(req)` |
+| Globals or `app.locals` | The `state` argument |
+| supertest | `app.inject(...)` |
+| Middleware also runs on 404 | Middleware runs only for matched routes |
+
+The full, compiled version is in [`examples/greet`](examples/greet/main.blood).
+
+## Philosophy
+
+1. **Guessable beats clever.** If an Express user can't guess it, rename it.
+2. **Small enough to read.** A handful of files. Read the whole framework before lunch.
+3. **Nothing hidden.** State is an argument. Capabilities are declared. No magic globals.
+4. **Fast is a feature, proof is mandatory.** Every number ships with the script that made it.
+5. **Say what's broken.** The [known limits](docs/limitations.md) are part of the docs.
+
+## Contributing
+
+Issue first, then a branch, then a pull request. `main` is protected for everyone, and CI must
+pass. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[good first issues](https://github.com/blustdev/blust/contribute).
+
+## License
+
+[MIT](LICENSE). An independent project, not affiliated with Anomaly, Blood or Express.
