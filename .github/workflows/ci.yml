@@ -8,18 +8,27 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: macos-15
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            platform: macos-arm64
+            sha256: f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea927c3e34355
+          - os: ubuntu-24.04
+            platform: linux-x86_64
+            sha256: 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a
+    runs-on: ${{ matrix.os }}
     env:
       BLOOD_TOOLCHAIN: local
-      BLOOD_SHA256: f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea927c3e34355
     steps:
       - uses: actions/checkout@v4
       - name: Install Blood 0.0.23 (checksum pinned)
         run: |
-          file=blood-0.0.23-macos-arm64.tar.gz
+          file=blood-0.0.23-${{ matrix.platform }}.tar.gz
           curl -sSfLO "https://github.com/anomalyco/blood/releases/download/v0.0.23/$file"
-          echo "$BLOOD_SHA256  $file" | shasum -a 256 -c -
+          echo "${{ matrix.sha256 }}  $file" | shasum -a 256 -c -
           mkdir "$RUNNER_TEMP/blood" && tar -xzf "$file" -C "$RUNNER_TEMP/blood" && rm "$file"
           echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
       - run: blood pkg fetch
@@ -32,3 +41,11 @@ jobs:
           "$RUNNER_TEMP/hello" & pid=$!
           curl -sSf --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ | grep -q 'Hello, World!'
           kill -INT "$pid"
+
+  # The one check `main` requires. It passes only if every platform above passed.
+  test:
+    needs: build
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "${{ needs.build.result }}" = success
