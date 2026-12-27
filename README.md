@@ -9,7 +9,7 @@
   Looks like Express. Serves 2.4× the requests.
 </p>
 
-<p align="center"><a href="https://github.com/blustdev/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/blustdev/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.23"><img alt="Blood 0.0.23" src="https://img.shields.io/badge/Blood-0.0.23-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
+<p align="center"><a href="https://github.com/amragaey/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/amragaey/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.23"><img alt="Blood 0.0.23" src="https://img.shields.io/badge/Blood-0.0.23-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
 
 <p align="center"><a href="#quickstart">Quickstart</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#features">Features</a> · <a href="#api">API</a> · <a href="#cells">Cells</a> · <a href="#coming-from-express">From Express</a> · <a href="#philosophy">Philosophy</a> · <a href="#contributing">Contributing</a></p>
 
@@ -94,7 +94,7 @@ Package {
     entry: "myapp.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "blust", source: .Git { url: "https://github.com/blustdev/blust.git", tag: "v0.3.0", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.3.0", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     grants: [
         Grant { via: ["http", "schedule"], caps: [.Clock] }
@@ -114,7 +114,7 @@ blood build --release myapp.main -o app && ./app
 ### Or hack on this repo
 
 ```sh
-git clone https://github.com/blustdev/blust && cd blust
+git clone https://github.com/amragaey/blust && cd blust
 blood pkg fetch && blood test
 blood build --release greet.main -o greet && ./greet
 # then: curl 'http://127.0.0.1:3000/hello/ada?lang=en'   and open /docs
@@ -258,7 +258,7 @@ The full, compiled version is in [`examples/greet`](examples/greet/main.blood).
 
 Issue first, then a branch, then a pull request. `main` is protected for everyone, and CI must
 pass. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[good first issues](https://github.com/blustdev/blust/contribute).
+[good first issues](https://github.com/amragaey/blust/contribute).
 
 ## License
 
