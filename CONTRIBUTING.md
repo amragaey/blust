@@ -38,3 +38,7 @@ paste both JSON tables into the pull request.
 ## Security
 
 Please report vulnerabilities through GitHub's private security advisories, not public issues.
+
+## CI
+
+Pull requests run on Linux. macOS runs after the merge to `main`; if it fails there, fix it first.
