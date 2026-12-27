@@ -1,0 +1,28 @@
+/// Serves assets your state holds in memory, with content types and ETags.
+/// Implement `Source`, then `app.use(blustfiles.serve)`.
+namespace blustfiles
+
+pub trait Source {
+    /// The content at a relative path such as "css/site.css", or `.None`.
+    /// Only the names you return exist, so there is nothing to traverse.
+    fn file(state: Self, path: str) -> Option<str>
+}
+
+pub fn serve<S: Source + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    let path = blust.path(req)
+    let name = if path == "/" { "index.html" } else { path[1..path.len()].clone() }
+    let found: Option<str> = if req.head.method == .Get || req.head.method == .Head { state.file(name) } else { .None }
+    if found is .Some(content) {
+        let bytes = std.bytes.of_str(content)
+        let etag = "\"${std.hash.xxh64(bytes.view_of(), 0u64)}\""
+        res.set("etag", etag)
+        if (req.header("if-none-match") ?? "") == etag {
+            res.status(304u16)
+        } else {
+            res.status(200u16)
+            res.bytes(bytes, std.mime.from_path(name) ?? "application/octet-stream")
+        }
+    } else {
+        res.next()
+    }
+}

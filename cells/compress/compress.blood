@@ -1,0 +1,19 @@
+/// Gzips text responses for clients that accept it. `app.after(blustgzip.gzip)`.
+namespace blustgzip
+
+/// Below this, compression costs more than it saves.
+const MIN_BYTES: u64 = 1024
+
+pub fn gzip<S: ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    let accepts: str = req.header("accept-encoding") ?? ""
+    let kind = res.content_type()
+    let compressible = kind.starts_with("text/") || kind.starts_with("application/json")
+        || kind.starts_with("application/javascript") || kind.starts_with("image/svg")
+    if !compressible { return }
+    res.set("vary", "accept-encoding")
+    if !accepts.contains("gzip") || res.header("content-encoding") != "" { return }
+    let body = res.body()
+    if body.len() < MIN_BYTES { return }
+    res.set("content-encoding", "gzip")
+    res.bytes(std.compress.gzip.compress(body.view_of()), kind)
+}

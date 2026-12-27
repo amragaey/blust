@@ -1,0 +1,27 @@
+namespace blustgzip
+
+fn big(req: http.Request, mut res: blust.Res, state: ()) {
+    let text: str = ""
+    for i in 0..300u64 { text.push("hello ") }
+    res.send(text)
+}
+
+fn small(req: http.Request, mut res: blust.Res, state: ()) {
+    res.send("hi")
+}
+
+test "large text is gzipped only for clients that ask" {
+    let app = blust.App.new(())
+    app.after(gzip)
+    app.get("/big", big)
+    app.get("/small", small)
+    let zipped = app.inject(http.TestReq.get("/big").header("accept-encoding", "br, gzip"))
+    assert zipped.header("content-encoding") == .Some("gzip")
+    match zipped.body {
+        .Bytes(b) => assert std.compress.gzip.decompress(b.view_of(), 10000u64)?.len() == 1800u64,
+        _ => assert false,
+    }
+    assert app.inject(http.TestReq.get("/big")).header("content-encoding") == .None
+    assert app.inject(http.TestReq.get("/small").header("accept-encoding", "gzip")).header("content-encoding") == .None
+    app.close()
+}

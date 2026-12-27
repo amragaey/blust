@@ -1,0 +1,22 @@
+namespace blustfiles
+
+@derive(Copy)
+struct Site {}
+
+impl Source for Site {
+    fn file(state: Self, path: str) -> Option<str> {
+        if path == "index.html" { .Some("<h1>home</h1>") } else { .None }
+    }
+}
+
+test "serves known files with an etag, and passes the rest on" {
+    let app = blust.App.new(Site {})
+    app.use(serve)
+    let home = app.inject(http.TestReq.get("/"))
+    assert home.status == 200 && blust.text(home) == "<h1>home</h1>"
+    assert home.content_type.starts_with("text/html")
+    let etag: str = home.header("etag") ?? ""
+    assert app.inject(http.TestReq.get("/").header("if-none-match", etag)).status == 304
+    assert app.inject(http.TestReq.get("/../secret")).status == 404
+    let _ = app.close()
+}

@@ -4,9 +4,9 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 
 | Kind | Purpose | Plugs into | Cells |
 |---|---|---|---|
-| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet, auth, jwt |
-| Codecs | Serialization and parsing | functions you call in a handler | |
-| Plugins | Extra capabilities | routes or middleware | |
+| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet, auth, jwt, compress |
+| Codecs | Serialization and parsing | functions you call in a handler | form |
+| Plugins | Extra capabilities | routes or middleware | files |
 | Connectors | External services and databases | your own layer around `app.respond` | [example](../examples/shell) |
 
 ## Add one
@@ -38,6 +38,12 @@ app.use(cors.guard)
 (`auth.Bearer`, `auth.ApiKey`, `auth.Basic`), then `app.use` them. `blustjwt.verify` checks HS256 tokens,
 requires `exp` and `sub`, and hands the subject to your handler as `res.local("sub")`. The package is
 `blust-jwt`, and it needs the first-party `jwt` package.
+
+| Cell | Use | Note |
+|---|---|---|
+| `blust-files` | `app.use(blustfiles.serve)` | Implement `blustfiles.Source` on your state; ETag and 304 included |
+| `blust-form` | `blustform.field(req, "name")` | URL-encoded form fields |
+| `blust-compress` | `app.after(blustgzip.gzip)` | Text bodies of 1 KiB or more |
 
 ## Write one
 
