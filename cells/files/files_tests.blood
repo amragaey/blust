@@ -1,4 +1,4 @@
-namespace blustfiles
+namespace blust.files
 
 @derive(Copy)
 struct Site {}

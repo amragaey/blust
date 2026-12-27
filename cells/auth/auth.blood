@@ -1,6 +1,6 @@
 /// Bearer token, API key and basic authentication. Implement the matching trait on your
-/// state, then `app.use(auth.bearer)`. A missing or empty secret refuses everyone.
-namespace auth
+/// state, then `app.use(blust.auth.bearer)`. A missing or empty secret refuses everyone.
+namespace blust.auth
 
 pub trait Bearer {
     fn token(state: Self) -> str

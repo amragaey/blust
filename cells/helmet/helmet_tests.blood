@@ -1,4 +1,4 @@
-namespace helmet
+namespace blust.helmet
 
 fn relaxed(req: http.Request, mut res: blust.Res, state: ()) {
     res.set("X-Frame-Options", "SAMEORIGIN")

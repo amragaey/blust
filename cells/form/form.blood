@@ -1,5 +1,5 @@
 /// Reads `application/x-www-form-urlencoded` bodies.
-namespace blustform
+namespace blust.form
 
 /// The decoded field called `name`, or "" when absent or the body is not a form.
 pub fn field(req: http.Request, name: str) -> str {

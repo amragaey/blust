@@ -14,41 +14,42 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 Add a line per cell to the `deps` in your `package.blood`, then `blood pkg lock`:
 
 ```blood
-Dep { name: "blust-cors", source: .Git { url: "https://github.com/blustdev/blust.git", tag: "v0.2.0", path: "cells/cors" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+Dep { name: "blust.cors", source: .Git { url: "https://github.com/blustdev/blust.git", tag: "v0.2.0", path: "cells/cors" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
 ```
 
 ```blood
-app.use(helmet.secure)
-app.use(cors.open) // any origin, no credentials
+app.use(blust.helmet.secure)
+app.use(blust.cors.open) // any origin, no credentials
 ```
 
 To allow only your own origins, say so on your state:
 
 ```blood
-impl cors.Config for Site {
-    fn cors(state: Self) -> cors.Options {
-        cors.Options { origins: ["https://app.example"], credentials: true }
+impl blust.cors.Config for Site {
+    fn cors(state: Self) -> blust.cors.Options {
+        blust.cors.Options { origins: ["https://app.example"], credentials: true }
     }
 }
 
-app.use(cors.guard)
+app.use(blust.cors.guard)
 ```
 
-`auth.bearer`, `auth.api_key` and `auth.basic` each read a secret through a trait on your state
-(`auth.Bearer`, `auth.ApiKey`, `auth.Basic`), then `app.use` them. `blustjwt.verify` checks HS256 tokens,
+`blust.auth.bearer`, `blust.auth.api_key` and `blust.auth.basic` each read a secret through a trait on your state
+(`blust.auth.Bearer`, `blust.auth.ApiKey`, `blust.auth.Basic`), then `app.use` them. `blust.jwt.verify` checks HS256 tokens,
 requires `exp` and `sub`, and hands the subject to your handler as `res.local("sub")`. The package is
-`blust-jwt`, and it needs the first-party `jwt` package.
+`blust.jwt`, and it needs the first-party `jwt` package.
 
 | Cell | Use | Note |
 |---|---|---|
-| `blust-files` | `app.use(blustfiles.serve)` | Implement `blustfiles.Source` on your state; ETag and 304 included |
-| `blust-form` | `blustform.field(req, "name")` | URL-encoded form fields |
-| `blust-compress` | `app.after(blustgzip.gzip)` | Text bodies of 1 KiB or more |
-| `blust-ratelimit` | `app.use(blustlimit.throttle)` | One token bucket for the whole server; implement `blustlimit.Limited` |
+| `blust.files` | `app.use(blust.files.serve)` | Implement `blust.files.Source` on your state; ETag and 304 included |
+| `blust.form` | `blust.form.field(req, "name")` | URL-encoded form fields |
+| `blust.compress` | `app.after(blust.compress.gzip)` | Text bodies of 1 KiB or more |
+| `blust.ratelimit` | `app.use(blust.ratelimit.throttle)` | One token bucket for the whole server; implement `blust.ratelimit.Limited` |
 
 ## Write one
 
-1. A folder in `cells/<name>` with a `package.blood` that depends on `blust`.
+1. A folder in `cells/<name>` with a `package.blood` that depends on `blust`. Name the package
+   `blust.<name>` and use the same namespace: Blood requires the two to match.
 2. Middleware is `pub fn name<S: ?Discard>(req: http.Request, mut res: blust.Res, state: S)`.
 3. Take configuration through a trait on the state. Stored functions cannot capture values.
 4. No host services inside a cell's handler. Cells that need I/O are connectors, and are called

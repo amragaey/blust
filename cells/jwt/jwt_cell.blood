@@ -1,6 +1,6 @@
 /// Verifies `authorization: Bearer <jwt>` signed with HS256. Implement `Keys` on your state,
-/// then `app.use(blustjwt.verify)`. Handlers read the subject with `res.local("sub")`.
-namespace blustjwt
+/// then `app.use(blust.jwt.verify)`. Handlers read the subject with `res.local("sub")`.
+namespace blust.jwt
 
 pub trait Keys {
     /// At least 32 bytes. Read it from the environment, not from source.

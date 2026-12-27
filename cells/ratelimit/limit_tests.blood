@@ -1,4 +1,4 @@
-namespace blustlimit
+namespace blust.ratelimit
 
 struct Site {
     bucket: ratelimit.AtomicLimiter,

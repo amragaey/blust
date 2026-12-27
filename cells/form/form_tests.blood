@@ -1,4 +1,4 @@
-namespace blustform
+namespace blust.form
 
 fn submit(req: http.Request, mut res: blust.Res, state: ()) {
     res.send("${field(req, "name")}|${field(req, "nope")}")

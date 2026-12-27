@@ -1,6 +1,6 @@
 /// Serves assets your state holds in memory, with content types and ETags.
-/// Implement `Source`, then `app.use(blustfiles.serve)`.
-namespace blustfiles
+/// Implement `Source`, then `app.use(blust.files.serve)`.
+namespace blust.files
 
 pub trait Source {
     /// The content at a relative path such as "css/site.css", or `.None`.

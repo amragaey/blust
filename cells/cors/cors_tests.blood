@@ -1,4 +1,4 @@
-namespace cors
+namespace blust.cors
 
 @derive(Copy)
 struct Site {}

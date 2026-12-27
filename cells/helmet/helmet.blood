@@ -1,5 +1,5 @@
-/// Safe default security headers. `app.use(helmet.secure)`.
-namespace helmet
+/// Safe default security headers. `app.use(blust.helmet.secure)`.
+namespace blust.helmet
 
 /// A handler can override any of these with `res.set`.
 pub fn secure<S: ?Discard>(req: http.Request, mut res: blust.Res, state: S) {

@@ -1,5 +1,5 @@
-/// Gzips text responses for clients that accept it. `app.after(blustgzip.gzip)`.
-namespace blustgzip
+/// Gzips text responses for clients that accept it. `app.after(blust.compress.gzip)`.
+namespace blust.compress
 
 /// Below this, compression costs more than it saves.
 const MIN_BYTES: u64 = 1024
