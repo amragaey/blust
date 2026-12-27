@@ -14,7 +14,7 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 Add a line per cell to the `deps` in your `package.blood`, then `blood pkg lock`:
 
 ```blood
-Dep { name: "blust-cors", source: .Git { url: "https://github.com/blustdev/blust.git", tag: "v0.2.0", path: "cells/cors" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+Dep { name: "blust.cors", source: .Git { url: "https://github.com/blustdev/blust.git", tag: "v0.2.0", path: "cells/cors" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
 ```
 
 ```blood
@@ -37,14 +37,14 @@ app.use(cors.guard)
 `auth.bearer`, `auth.api_key` and `auth.basic` each read a secret through a trait on your state
 (`auth.Bearer`, `auth.ApiKey`, `auth.Basic`), then `app.use` them. `blustjwt.verify` checks HS256 tokens,
 requires `exp` and `sub`, and hands the subject to your handler as `res.local("sub")`. The package is
-`blust-jwt`, and it needs the first-party `jwt` package.
+`blust.jwt`, and it needs the first-party `jwt` package.
 
 | Cell | Use | Note |
 |---|---|---|
-| `blust-files` | `app.use(blustfiles.serve)` | Implement `blustfiles.Source` on your state; ETag and 304 included |
-| `blust-form` | `blustform.field(req, "name")` | URL-encoded form fields |
-| `blust-compress` | `app.after(blustgzip.gzip)` | Text bodies of 1 KiB or more |
-| `blust-ratelimit` | `app.use(blustlimit.throttle)` | One token bucket for the whole server; implement `blustlimit.Limited` |
+| `blust.files` | `app.use(blustfiles.serve)` | Implement `blustfiles.Source` on your state; ETag and 304 included |
+| `blust.form` | `blustform.field(req, "name")` | URL-encoded form fields |
+| `blust.compress` | `app.after(blustgzip.gzip)` | Text bodies of 1 KiB or more |
+| `blust.ratelimit` | `app.use(blustlimit.throttle)` | One token bucket for the whole server; implement `blustlimit.Limited` |
 
 ## Write one
 
