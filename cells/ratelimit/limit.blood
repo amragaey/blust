@@ -1,6 +1,6 @@
 /// A token bucket for the whole server. Implement `Limited` on your state, then
-/// `app.use(blustlimit.throttle)`.
-namespace blustlimit
+/// `app.use(blust.ratelimit.throttle)`.
+namespace blust.ratelimit
 
 pub trait Limited {
     /// Create it once, in your state: `ratelimit.AtomicLimiter.new(..)`.

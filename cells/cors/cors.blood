@@ -1,6 +1,6 @@
-/// Cross-origin requests. `app.use(cors.open)` for public APIs, or implement `cors.Config`
-/// on your state and `app.use(cors.guard)`.
-namespace cors
+/// Cross-origin requests. `app.use(blust.cors.open)` for public APIs, or implement `blust.cors.Config`
+/// on your state and `app.use(blust.cors.guard)`.
+namespace blust.cors
 
 pub struct Options {
     /// Exact origins such as "https://example.com", or "*".

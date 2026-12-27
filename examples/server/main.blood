@@ -6,7 +6,7 @@ struct Config {
     token: str,
 }
 
-impl auth.Bearer for Config {
+impl blust.auth.Bearer for Config {
     fn token(state: Self) -> str { state.token.clone() }
 }
 
@@ -17,7 +17,7 @@ fn health(req: http.Request, mut res: blust.Res, config: Config) {
 /// Middleware that only guards paths under /admin.
 fn admin_only(req: http.Request, mut res: blust.Res, config: Config) {
     if blust.path(req).starts_with("/admin") {
-        auth.bearer(req, mut res, config)
+        blust.auth.bearer(req, mut res, config)
     } else {
         res.next()
     }
@@ -29,9 +29,9 @@ fn stats(req: http.Request, mut res: blust.Res, config: Config) {
 
 fn site(token: str) -> blust.App<Config> {
     let app = blust.App.new(Config { token: token.clone() })
-    app.use(helmet.secure)
+    app.use(blust.helmet.secure)
     app.use(admin_only)
-    app.after(blustgzip.gzip)
+    app.after(blust.compress.gzip)
     app.get("/health", health)
     app.get("/admin/stats", stats)
     app

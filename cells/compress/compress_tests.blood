@@ -1,4 +1,4 @@
-namespace blustgzip
+namespace blust.compress
 
 fn big(req: http.Request, mut res: blust.Res, state: ()) {
     let text: str = ""

@@ -1,4 +1,4 @@
-namespace auth
+namespace blust.auth
 
 @derive(Copy)
 struct Secrets {

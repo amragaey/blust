@@ -178,8 +178,8 @@ The core stays small; plug in what you need. A **cell** is a package: middleware
 or connector.
 
 ```blood
-app.use(helmet.secure)
-app.use(cors.open)
+app.use(blust.helmet.secure)
+app.use(blust.cors.open)
 ```
 
 [What each cell does and how to write one](docs/cells.md).

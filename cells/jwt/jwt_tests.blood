@@ -1,4 +1,4 @@
-namespace blustjwt
+namespace blust.jwt
 
 @derive(Copy)
 struct Site {}
