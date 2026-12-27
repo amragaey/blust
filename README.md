@@ -135,6 +135,7 @@ blood build --release greet.main -o greet && ./greet
 | `app.docs(title)` | Serves `/openapi.json` and `/docs`, behind your middleware |
 | `app.listen(port)` | Serves on `127.0.0.1` until Ctrl-C or SIGTERM |
 | `app.listen_all(port)` | The same on every interface, for containers |
+| `app.listen_shared(port)` | Lets one process per core share the port (Linux) |
 | `app.build()` `app.respond(req)` | Serve from your own layer, with databases and logging |
 | `app.inject(request)` | Runs one request without a socket |
 | `app.not_found(handler)` | Replaces the default 404 |

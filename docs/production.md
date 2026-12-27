@@ -16,7 +16,9 @@ docker run -p 8080:8080 -e ADMIN_TOKEN=change-me blust-server
 - **Bind:** `listen` is loopback only. Containers need `listen_all`.
 - **Shutdown:** Ctrl-C and SIGTERM stop accepting and let open requests finish.
 - **Crashes:** a runtime trap ends the process. Run it under something that restarts it.
-- **Cores:** one process uses one core. Run one instance per core behind the proxy.
+- **Cores:** one process uses one core. With `listen_shared`, start one per core on the same
+  port; Linux spreads new connections between them (macOS does not). Each process has its own
+  state and its own rate-limit bucket.
 - **Secrets:** read them from the environment in `main` and keep them in your state.
 - **Limits:** request size and timeouts are the defaults of Blood's `http` package.
 - **Logs, databases, outbound calls:** do them in your own layer around `app.respond`, as in

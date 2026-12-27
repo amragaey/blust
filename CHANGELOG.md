@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `app.listen_shared`: one process per core on the same port (Linux).
+
 ## 0.2.0 (2026-12-27)
 
 - Cells: `blust.cors`, `blust.helmet`, `blust.auth`, `blust.jwt`, `blust.files`, `blust.form`,

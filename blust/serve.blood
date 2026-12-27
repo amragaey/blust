@@ -132,6 +132,15 @@ pub fn App.listen_all<S: ?Discard>(mut app: App<S>, port: u16)
     app.serve(http.listen_on(0u32, port)?)?
 }
 
+/// Like `listen_all`, but several processes may share the port. Start one per core: Linux
+/// spreads connections between them. macOS does not.
+pub fn App.listen_shared<S: ?Discard>(mut app: App<S>, port: u16)
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals }
+    fails { std.sys.IoError, http.RouteConflict }
+{
+    app.serve(http.listen_reuseport_on(0u32, port)?)?
+}
+
 priv fn App.serve<S: ?Discard>(mut app: App<S>, move listener: std.os.Fd)
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals }
     fails { std.sys.IoError, http.RouteConflict }
