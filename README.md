@@ -130,6 +130,7 @@ blood build --release greet.main -o greet && ./greet
 | `app.on(method, path, handler)` | Adds a route for any method |
 | `app.use(handler)` | Adds middleware, run in order before every request |
 | `app.after(handler)` | Runs after the response is written, and may change it |
+| `blust.Router.new<S>()`, `app.mount(prefix, router)` | Group routes under a prefix |
 | `app.docs(title)` | Serves `/openapi.json` and `/docs`, behind your middleware |
 | `app.listen(port)` | Serves on `127.0.0.1` until Ctrl-C or SIGTERM |
 | `app.inject(request)` | Runs one request without a socket |

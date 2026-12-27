@@ -1,0 +1,53 @@
+/// Routes grouped on their own, then mounted under a prefix.
+namespace blust
+
+pub struct Router<S> {
+    priv routes: Vec<Route<S>>,
+}
+
+pub fn Router.new<S: ?Discard>() -> Router<S> {
+    Router { routes: [] }
+}
+
+pub fn Router.on<S: ?Discard>(mut router: Router<S>, method: http.Method, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    router.routes.push(Route { method, pattern: braces(path), handler })
+}
+
+pub fn Router.get<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    router.on(.Get, path, handler)
+}
+
+pub fn Router.post<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    router.on(.Post, path, handler)
+}
+
+pub fn Router.put<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    router.on(.Put, path, handler)
+}
+
+pub fn Router.patch<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    router.on(.Patch, path, handler)
+}
+
+pub fn Router.delete<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
+    router.on(.Delete, path, handler)
+}
+
+/// Adds the router's routes under `prefix`. A route at "/" answers at the prefix itself.
+/// The app's middleware applies to them like any other route.
+pub fn App.mount<S: ?Discard>(mut app: App<S>, prefix: str, router: Router<S>) {
+    for i in 0..router.routes.len() {
+        let path = join(prefix, router.routes[i].pattern)
+        app.on(router.routes[i].method, path, router.routes[i].handler)
+    }
+}
+
+/// `("/api/", "/users")` becomes `/api/users`.
+priv fn join(prefix: str, path: str) -> str {
+    let base: str = if prefix.ends_with("/") { prefix[0..prefix.len() - 1].clone() } else { prefix.clone() }
+    if path == "/" {
+        if base == "" { "/" } else { base.clone() }
+    } else {
+        "${base}${path}"
+    }
+}

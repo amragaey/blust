@@ -1,0 +1,21 @@
+namespace blust
+
+priv fn index(req: http.Request, mut res: Res, state: ()) {
+    res.send("index")
+}
+
+priv fn one(req: http.Request, mut res: Res, state: ()) {
+    res.send("user ${param(req, "id")}")
+}
+
+test "a mounted router answers under its prefix, with parameters" {
+    let users = Router.new<()>()
+    users.get("/", index)
+    users.get("/:id", one)
+    let app = App.new(())
+    app.mount("/api/users/", users)
+    assert text(app.inject(http.TestReq.get("/api/users"))) == "index"
+    assert text(app.inject(http.TestReq.get("/api/users/7"))) == "user 7"
+    assert app.inject(http.TestReq.get("/7")).status == 404
+    app.close()
+}
