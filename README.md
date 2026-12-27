@@ -133,6 +133,7 @@ blood build --release greet.main -o greet && ./greet
 | `app.after(handler)` | Runs after the response is written, and may change it |
 | `blust.Router.new<S>()`, `app.mount(prefix, router)` | Group routes under a prefix |
 | `app.docs(title)` | Serves `/openapi.json` and `/docs`, behind your middleware |
+| `app.schema(method, path, body, response)` | Adds request and response JSON Schemas to the docs |
 | `app.listen(port)` | Serves on `127.0.0.1` until Ctrl-C or SIGTERM |
 | `app.listen_all(port)` | The same on every interface, for containers |
 | `app.listen_shared(port)` | Lets one process per core share the port (Linux) |

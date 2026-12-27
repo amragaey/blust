@@ -1,0 +1,18 @@
+namespace blust
+
+fn ok(req: http.Request, mut res: Res, state: ()) {
+    res.send("ok")
+}
+
+test "described bodies appear in the OpenAPI document" {
+    let app = App.new(())
+    app.post("/users/:id", ok)
+    app.get("/users/:id", ok)
+    app.schema(.Post, "/users/:id", "{\"type\":\"object\"}", "{\"type\":\"string\"}")
+    app.docs("t")
+    let doc = text(app.inject(http.TestReq.get("/openapi.json")))
+    assert doc.contains("\"requestBody\":{\"required\":true,\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\"}}}}")
+    assert doc.contains("\"200\":{\"description\":\"response\",\"content\":{\"application/json\":{\"schema\":{\"type\":\"string\"}}}}")
+    assert doc.contains("\"get\":{") && doc.contains("\"default\":{")
+    app.close()
+}

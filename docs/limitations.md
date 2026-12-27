@@ -6,5 +6,6 @@
 - `blust.files` serves what your state holds in memory, not a directory on disk.
 - One core per process; use `listen_shared` to run several on Linux. A runtime trap in a handler
   is expected to stop that process.
-- `/openapi.json` has paths, methods and path parameters, but no body schemas.
+- Body schemas in `/openapi.json` are the ones you write with `app.schema`. Nothing derives them
+  from your types or validates requests against them.
 - No TLS or HTTP/2 in Blust itself.

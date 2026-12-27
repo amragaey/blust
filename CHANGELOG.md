@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `app.schema`: request and response schemas in `/openapi.json`.
 - `app.listen_shared`: one process per core on the same port (Linux).
 
 ## 0.2.0 (2026-12-27)
