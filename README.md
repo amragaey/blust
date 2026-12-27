@@ -11,7 +11,7 @@
 
 <p align="center"><a href="https://github.com/blustdev/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/blustdev/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.23"><img alt="Blood 0.0.23" src="https://img.shields.io/badge/Blood-0.0.23-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
 
-<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#features">Features</a> · <a href="#api">API</a> · <a href="#coming-from-express">From Express</a> · <a href="#philosophy">Philosophy</a> · <a href="#contributing">Contributing</a></p>
+<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#features">Features</a> · <a href="#api">API</a> · <a href="#cells">Cells</a> · <a href="#coming-from-express">From Express</a> · <a href="#philosophy">Philosophy</a> · <a href="#contributing">Contributing</a></p>
 
 ```blood
 namespace hello
@@ -167,6 +167,18 @@ blood build --release greet.main -o greet && ./greet
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-dark.svg">
   <img alt="request, router, middleware, handler, response" src="docs/assets/pipeline-light.svg" width="760">
 </picture>
+
+## Cells
+
+The core stays small; plug in what you need. A **cell** is a package: middleware, codec, plugin
+or connector.
+
+```blood
+app.use(helmet.secure)
+app.use(cors.open)
+```
+
+[What each cell does and how to write one](docs/cells.md).
 
 ## Coming from Express
 

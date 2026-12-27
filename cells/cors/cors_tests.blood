@@ -1,0 +1,37 @@
+namespace cors
+
+@derive(Copy)
+struct Site {}
+
+impl Config for Site {
+    fn cors(state: Self) -> Options {
+        Options { origins: ["https://app.example"], credentials: true }
+    }
+}
+
+fn hello(req: http.Request, mut res: blust.Res, state: Site) {
+    res.send("hi")
+}
+
+test "a listed origin is allowed, others get no header" {
+    let app = blust.App.new(Site {})
+    app.use(guard)
+    app.get("/", hello)
+    let good = app.inject(http.TestReq.get("/").header("origin", "https://app.example"))
+    assert good.header("access-control-allow-origin") == .Some("https://app.example")
+    assert good.header("access-control-allow-credentials") == .Some("true")
+    let bad = app.inject(http.TestReq.get("/").header("origin", "https://evil.example"))
+    assert bad.header("access-control-allow-origin") == .None && bad.status == 200
+    let _ = app.close()
+}
+
+test "preflight is answered without a route" {
+    let app = blust.App.new(Site {})
+    app.use(guard)
+    app.get("/", hello)
+    let pre = app.inject(http.TestReq.options("/")
+        .header("origin", "https://app.example")
+        .header("access-control-request-method", "PUT"))
+    assert pre.status == 204 && pre.header("access-control-allow-methods") != .None
+    let _ = app.close()
+}

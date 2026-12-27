@@ -1,0 +1,49 @@
+/// Cross-origin requests. `app.use(cors.open)` for public APIs, or implement `cors.Config`
+/// on your state and `app.use(cors.guard)`.
+namespace cors
+
+pub struct Options {
+    /// Exact origins such as "https://example.com", or "*".
+    pub origins: Vec<str>,
+    pub methods: str = "GET, HEAD, POST, PUT, PATCH, DELETE",
+    pub headers: str = "content-type, authorization",
+    pub credentials: bool = false,
+    pub max_age: u32 = 600,
+}
+
+pub trait Config {
+    fn cors(state: Self) -> Options
+}
+
+/// Any origin, without credentials.
+pub fn open<S: ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    apply(req, mut res, Options { origins: ["*"] })
+}
+
+/// The origins your state allows.
+pub fn guard<S: Config + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    apply(req, mut res, state.cors())
+}
+
+priv fn apply(req: http.Request, mut res: blust.Res, options: Options) {
+    let origin: str = req.header("origin") ?? ""
+    // "*" never goes together with credentials: browsers refuse it, and it would be unsafe.
+    let any = options.origins.contains("*") && !options.credentials
+    let allowed = any || (origin != "" && options.origins.contains(origin))
+    if !any { res.set("vary", "origin") }
+    if allowed {
+        res.set("access-control-allow-origin", if any { "*" } else { origin.clone() })
+        if options.credentials { res.set("access-control-allow-credentials", "true") }
+    }
+    let preflight = req.head.method == .Options && req.header("access-control-request-method") != .None
+    if preflight {
+        res.status(204u16)
+        if allowed {
+            res.set("access-control-allow-methods", options.methods)
+            res.set("access-control-allow-headers", options.headers)
+            res.set("access-control-max-age", "${options.max_age}")
+        }
+    } else {
+        res.next()
+    }
+}
