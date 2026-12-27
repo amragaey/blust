@@ -158,6 +158,7 @@ blood build --release greet.main -o greet && ./greet
 | `res.set(name, value)` | Sets a header. Values containing CR or LF are dropped |
 | `res.redirect(location)` | 302 |
 | `res.next()` | In middleware: carry on |
+| `res.now()` | Unix time of the request, without a clock dependency |
 | `res.put(key, value)` `res.local(key)` | Per-request values, such as the signed-in user |
 | `res.code()` `res.header(name)` `res.body()` | Read the response, in `after` |
 

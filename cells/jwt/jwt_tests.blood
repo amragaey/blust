@@ -1,0 +1,44 @@
+namespace blustjwt
+
+@derive(Copy)
+struct Site {}
+
+impl Keys for Site {
+    fn secret(state: Self) -> str { "0123456789abcdef0123456789abcdef" }
+}
+
+fn me(req: http.Request, mut res: blust.Res, state: Site) {
+    res.send(res.local("sub"))
+}
+
+fn token(sub: str, exp: i64, secret: str) -> str fails { jwt.Error } {
+    let bytes = std.bytes.of_str(secret)
+    let header = jwt.Header { alg: .HS256 }
+    let claims = jwt.Claims { sub: .Some(sub.clone()), exp: .Some(exp) }
+    jwt.sign(header, claims, jwt.SigningKey.hs256(bytes.view_of())?)?
+}
+
+fn ask(auth: str) -> (u16, str) {
+    let app = blust.App.new(Site {})
+    app.use(verify)
+    app.get("/me", me)
+    let res = app.inject(http.TestReq.get("/me")
+        .header("date", "Sun, 27 Dec 2026 00:00:00 GMT")
+        .header("authorization", auth))
+    let out = (res.status, blust.text(res))
+    let _ = app.close()
+    out
+}
+
+// Seconds since 1970 for the date sent above.
+const NOW: i64 = 1798329600
+
+test "a valid token passes, expired and forged ones do not" {
+    let secret = "0123456789abcdef0123456789abcdef"
+    let good = ask("Bearer ${token("ada", NOW + 60, secret)?}")
+    assert good.0 == 200 && good.1 == "ada"
+    assert ask("Bearer ${token("ada", NOW - 3600, secret)?}").0 == 401
+    assert ask("Bearer ${token("ada", NOW + 60, "ffffffffffffffffffffffffffffffff")?}").0 == 401
+    assert ask("Bearer nonsense").0 == 401
+    assert ask("").0 == 401
+}
