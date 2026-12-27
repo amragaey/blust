@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 (2026-12-27)
+
+- Built and tested on Blood 0.0.25. No code changes.
+- Starter template, agent guide (`template/AGENTS.md`) and an installable skill.
+- `SECURITY.md`, a pinned CI action and `.blood/` in `.gitignore`.
+- Benchmarks rerun on 0.0.25. New wordmark.
+
 ## 0.3.0 (2026-12-27)
 
 - `app.schema`: request and response schemas in `/openapi.json`.
