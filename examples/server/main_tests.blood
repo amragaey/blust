@@ -1,0 +1,9 @@
+namespace server
+
+test "health is open, admin needs the token, headers are set" {
+    let app = site("t")
+    assert app.inject(http.TestReq.get("/health")).header("x-content-type-options") == .Some("nosniff")
+    assert app.inject(http.TestReq.get("/admin/stats")).status == 401
+    assert app.inject(http.TestReq.get("/admin/stats").header("authorization", "Bearer t")).status == 200
+    let _ = app.close()
+}
