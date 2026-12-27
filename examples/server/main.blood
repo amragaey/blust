@@ -44,7 +44,7 @@ pub fn main() {
         let port = std.num.parse_u16(std.sys.Env.var_non_empty("PORT") ?? "8080") ?? 8080u16
         let app = site(token)
         std.sys.Stdio.eprintln("listening on 0.0.0.0:${port}")
-        let served: Option<()> = try app.listen_all(port)
+        let served: Option<()> = try app.listen_shared(port)
         let _ = app.close()
         if served is .None { std.sys.Stdio.eprintln("could not listen") }
     }
