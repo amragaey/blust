@@ -1,0 +1,30 @@
+/// Verifies `authorization: Bearer <jwt>` signed with HS256. Implement `Keys` on your state,
+/// then `app.use(blustjwt.verify)`. Handlers read the subject with `res.local("sub")`.
+namespace blustjwt
+
+pub trait Keys {
+    /// At least 32 bytes. Read it from the environment, not from source.
+    fn secret(state: Self) -> str
+}
+
+pub fn verify<S: Keys + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    let subject: Option<str> = try check(req.header("authorization") ?? "", state.secret(), res.now())
+    if subject is .Some(sub) {
+        res.put("sub", sub)
+        res.next()
+    } else {
+        res.status(401u16)
+        res.set("www-authenticate", "Bearer")
+        res.send("unauthorized")
+    }
+}
+
+/// A token is refused when the time is unknown, when it has no `exp`, or when it has no `sub`.
+priv fn check(header: str, secret: str, now: i64) -> str fails { jwt.Error, std.NotFound } {
+    if now == 0 || !header.starts_with("Bearer ") { fail std.NotFound {} }
+    let bytes = std.bytes.of_str(secret)
+    let key = jwt.VerifyingKey.hs256(bytes.view_of())?
+    let token = header[7..header.len()].clone()
+    let verified = jwt.verify_claims(token, key, jwt.Validation.new(.HS256, now))?
+    if verified.claims.sub is .Some(sub) { sub.clone() } else { fail std.NotFound {} }
+}

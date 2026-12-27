@@ -8,9 +8,9 @@ pub fn App.build<S: ?Discard>(mut app: App<S>) fails { http.RouteConflict } {
 }
 
 /// Runs the whole Blust pipeline for one request. Needs `build` first.
-pub fn App.respond<S: ?Discard>(app: App<S>, mut req: http.Request) -> http.Response {
+pub fn App.respond<S: ?Discard>(app: App<S>, mut req: http.Request) -> http.Response needs { std.sys.Clock } {
     if app.router is .Some(router) {
-        answer(app, router, mut req)
+        answer(app, router, mut req, std.time.wall_ns() / 1_000_000_000)
     } else {
         http.Response.text(500u16, "call app.build() before app.respond")
     }

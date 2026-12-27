@@ -12,7 +12,7 @@ fn site() -> blust.App<()> {
     app
 }
 
-layer Shell(move app: blust.App<()>, database: str): http.App needs { std.sys.Fs, std.sys.Stdio } {
+layer Shell(move app: blust.App<()>, database: str): http.App needs { std.sys.Clock, std.sys.Fs, std.sys.Stdio } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         blust.catch_all(mut b)?
     }

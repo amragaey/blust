@@ -4,7 +4,7 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 
 | Kind | Purpose | Plugs into | Cells |
 |---|---|---|---|
-| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet, auth |
+| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet, auth, jwt |
 | Codecs | Serialization and parsing | functions you call in a handler | |
 | Plugins | Extra capabilities | routes or middleware | |
 | Connectors | External services and databases | your own layer around `app.respond` | [example](../examples/shell) |
@@ -35,7 +35,9 @@ app.use(cors.guard)
 ```
 
 `auth.bearer`, `auth.api_key` and `auth.basic` each read a secret through a trait on your state
-(`auth.Bearer`, `auth.ApiKey`, `auth.Basic`), then `app.use` them.
+(`auth.Bearer`, `auth.ApiKey`, `auth.Basic`), then `app.use` them. `blustjwt.verify` checks HS256 tokens,
+requires `exp` and `sub`, and hands the subject to your handler as `res.local("sub")`. The package is
+`blust-jwt`, and it needs the first-party `jwt` package.
 
 ## Write one
 

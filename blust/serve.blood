@@ -9,9 +9,10 @@ priv fn compile<S: ?Discard>(app: App<S>) -> http.Router fails { http.RouteConfl
 }
 
 /// Matches the request, runs middleware and the handler, and returns the response.
-priv fn answer<S: ?Discard>(app: App<S>, router: http.Router, mut req: http.Request) -> http.Response {
+priv fn answer<S: ?Discard>(app: App<S>, router: http.Router, mut req: http.Request, now: i64) -> http.Response {
     let spans: [http.ParamSpan; 16] = [http.ParamSpan { off: 0u32, len: 0u32 }; 16]
     let res = Res.new()
+    res.now = now
     // Where the path starts in the receive buffer, which parameter spans are relative to.
     let start: u64 = if req.head.authority.len == 0u32 {
         req.head.target.off.to_u64()
@@ -89,7 +90,8 @@ impl<S: ?Discard> http.Handler for App<S> {
         buffer.push_bytes(rx)
         let req = http.Request.from_wire(wire, move buffer)
         let res = if app.router is .Some(router) {
-            answer(app, router, mut req)
+            app.tick(date)
+            answer(app, router, mut req, app.now)
         } else {
             http.Response.status(503u16)
         }
@@ -97,6 +99,21 @@ impl<S: ?Discard> http.Handler for App<S> {
         http.write_response(mut tx, move res, date, close, mode)
         app.scratch = req.into_rx()
     }
+}
+
+priv fn App.tick<S: ?Discard>(mut app: App<S>, date: [u8]) {
+    let text: str = match try std.text.from_utf8(date.to_vec()) {
+        .Ok(t) => t,
+        .Err(_) => "",
+    }
+    if text != app.date {
+        app.now = unix_seconds(text)
+        app.date = text
+    }
+}
+
+priv fn unix_seconds(date: str) -> i64 {
+    if http.parse_date(date) is .Some(t) { t.ns / 1_000_000_000 } else { 0 }
 }
 
 /// Serves `app` on 127.0.0.1 until Ctrl-C or SIGTERM, letting open requests finish.
@@ -146,7 +163,9 @@ pub fn App.inject<S: ?Discard>(app: App<S>, request: http.TestReq) -> http.Respo
     match http.next_request(rx.view_of(), mut scan, 1048576u64) {
         .Whole { req: wire } => {
             let req = http.Request.from_wire(wire, move rx)
-            answer(app, router, mut req)
+            // Tests set the clock by sending a `date` header.
+            let now = unix_seconds(req.header("date") ?? "")
+            answer(app, router, mut req, now)
         }
         _ => http.Response.status(400u16),
     }
