@@ -31,39 +31,48 @@ priv fn answer<S: ?Discard>(app: App<S>, router: http.Router, mut req: http.Requ
         .WrongMethod { allow: methods } => { allow = methods.to_owned() }
         .NotFound => {}
     }
-    if !found {
-        let wrong_method = allow.len() > 0
-        if !wrong_method && app.missing is .Some(run) {
-            res.status(404u16)
-            run(req, mut res, app.state)
-            return res.finish()
+    if found {
+        req.route_id = route.to_u32()
+        req.match_status = 200u16
+        req.param_count = count
+        for i in 0..count.to_u64() {
+            req.params[i] = std.bytes.Span { off: (start + spans[i].off.to_u64()).to_u32(), len: spans[i].len }
         }
-        res.status(if wrong_method { 405u16 } else { 404u16 })
-        res.json(Problem { error: if wrong_method { "method_not_allowed" } else { "not_found" } })
-        if wrong_method { res.set("allow", allow) }
-        return res.finish()
+        req.pattern = app.routes[route].pattern.clone()
     }
 
-    req.route_id = route.to_u32()
-    req.match_status = 200u16
-    req.param_count = count
-    for i in 0..count.to_u64() {
-        req.params[i] = std.bytes.Span { off: (start + spans[i].off.to_u64()).to_u32(), len: spans[i].len }
-    }
-    req.pattern = app.routes[route].pattern.clone()
-
-    for i in 0..app.middleware.len() {
+    let stopped = for i in 0..app.middleware.len() {
         res.proceed = false
         let run = app.middleware[i]
         run(req, mut res, app.state)
-        if !res.proceed { return res.finish() }
+        if !res.proceed { break true }
+    } else {
+        false
     }
-    if app.title != "" && req.pattern == "/openapi.json" {
+
+    if stopped {
+    } else if !found && allow.len() > 0 {
+        res.status(405u16)
+        res.json(Problem { error: "method_not_allowed" })
+        res.set("allow", allow)
+    } else if !found {
+        res.status(404u16)
+        if app.missing is .Some(run) {
+            run(req, mut res, app.state)
+        } else {
+            res.json(Problem { error: "not_found" })
+        }
+    } else if app.title != "" && req.pattern == "/openapi.json" {
         res.out = http.Response.text(res.code, openapi(app)).with_content_type("application/json")
     } else if app.title != "" && req.pattern == "/docs" {
         res.html(docs_page(app))
     } else {
         let run = app.routes[route].handler
+        run(req, mut res, app.state)
+    }
+
+    for i in 0..app.hooks.len() {
+        let run = app.hooks[i]
         run(req, mut res, app.state)
     }
     res.finish()

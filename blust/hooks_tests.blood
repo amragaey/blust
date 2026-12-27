@@ -1,0 +1,40 @@
+namespace blust
+
+priv fn trace(req: http.Request, mut res: Res, state: ()) {
+    res.put("who", "mw")
+    res.set("x-seen", "1")
+    res.next()
+}
+
+priv fn stop(req: http.Request, mut res: Res, state: ()) {
+    if path(req) == "/blocked" {
+        res.status(401u16)
+    } else {
+        res.next()
+    }
+}
+
+priv fn stamp(req: http.Request, mut res: Res, state: ()) {
+    res.set("X-Seen", "${res.local("who")}:${res.code()}:${res.body().len()}")
+    res.append("x-many", "a")
+    res.append("x-many", "b")
+}
+
+priv fn show(req: http.Request, mut res: Res, state: ()) {
+    res.send("ok")
+}
+
+test "middleware and after hooks see every request, and set replaces" {
+    let app = App.new(())
+    app.use(trace)
+    app.use(stop)
+    app.after(stamp)
+    app.get("/a", show)
+    assert app.inject(http.TestReq.get("/a")).header("x-seen") == .Some("mw:200:2")
+    let missing = app.inject(http.TestReq.get("/nope"))
+    assert missing.status == 404 && missing.header("x-seen") != .None
+    let blocked = app.inject(http.TestReq.get("/blocked?x=1"))
+    assert blocked.status == 401 && blocked.header("x-seen") == .Some("mw:401:0")
+    assert blocked.headers.contains("x-many: a") && blocked.headers.contains("x-many: b")
+    app.close()
+}

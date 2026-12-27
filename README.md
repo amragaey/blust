@@ -128,7 +128,8 @@ blood build --release greet.main -o greet && ./greet
 | `blust.App.new(state)` | Creates an app. `state` is passed to every handler |
 | `app.get` `post` `put` `patch` `delete` `head` `options` `(path, handler)` | Adds a route. Params as `:id` or `{id}` |
 | `app.on(method, path, handler)` | Adds a route for any method |
-| `app.use(handler)` | Adds middleware, run in order before every matched route |
+| `app.use(handler)` | Adds middleware, run in order before every request |
+| `app.after(handler)` | Runs after the response is written, and may change it |
 | `app.docs(title)` | Serves `/openapi.json` and `/docs`, behind your middleware |
 | `app.listen(port)` | Serves on `127.0.0.1` until Ctrl-C or SIGTERM |
 | `app.inject(request)` | Runs one request without a socket |
@@ -144,6 +145,7 @@ blood build --release greet.main -o greet && ./greet
 | `blust.param(req, name)` | Path parameter, or `""` |
 | `blust.query(req, name)` | Decoded query parameter, or `""` |
 | `blust.body<T>(req)` | `.Some(T)` for a JSON body that matches, else `.None` |
+| `blust.path(req)` | The path without the query |
 | `req.header(name)` | Request header, if present |
 
 **Response**
@@ -155,6 +157,8 @@ blood build --release greet.main -o greet && ./greet
 | `res.set(name, value)` | Sets a header. Values containing CR or LF are dropped |
 | `res.redirect(location)` | 302 |
 | `res.next()` | In middleware: carry on |
+| `res.put(key, value)` `res.local(key)` | Per-request values, such as the signed-in user |
+| `res.code()` `res.header(name)` `res.body()` | Read the response, in `after` |
 
 ### How a request flows
 
@@ -219,7 +223,7 @@ app.listen(3000u16)?
 | `express.json()` then `req.body` | `blust.body<T>(req)` |
 | Globals or `app.locals` | The `state` argument |
 | supertest | `app.inject(...)` |
-| Middleware also runs on 404 | Middleware runs only for matched routes |
+| `res.locals` | `res.put` and `res.local` |
 
 The full, compiled version is in [`examples/greet`](examples/greet/main.blood).
 
