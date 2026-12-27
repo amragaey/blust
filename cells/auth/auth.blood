@@ -1,0 +1,53 @@
+/// Bearer token, API key and basic authentication. Implement the matching trait on your
+/// state, then `app.use(auth.bearer)`. A missing or empty secret refuses everyone.
+namespace auth
+
+pub trait Bearer {
+    fn token(state: Self) -> str
+}
+
+pub trait ApiKey {
+    fn api_key(state: Self) -> str
+}
+
+pub trait Basic {
+    /// "user:password".
+    fn credentials(state: Self) -> str
+}
+
+/// `authorization: Bearer <token>`
+pub fn bearer<S: Bearer + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    let token = state.token()
+    check(mut res, token != "" && same(req.header("authorization") ?? "", "Bearer ${token}"), "Bearer")
+}
+
+/// `x-api-key: <key>`
+pub fn api_key<S: ApiKey + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    let key = state.api_key()
+    check(mut res, key != "" && same(req.header("x-api-key") ?? "", key), "ApiKey")
+}
+
+/// `authorization: Basic <base64>`. Serve it over TLS only.
+pub fn basic<S: Basic + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    let credentials = state.credentials()
+    let bytes = std.bytes.of_str(credentials)
+    let expected = "Basic ${std.enc.base64_str(bytes.view_of(), .Standard)}"
+    check(mut res, credentials != "" && same(req.header("authorization") ?? "", expected), "Basic")
+}
+
+priv fn check(mut res: blust.Res, ok: bool, scheme: str) {
+    if ok {
+        res.next()
+    } else {
+        res.status(401u16)
+        res.set("www-authenticate", scheme)
+        res.send("unauthorized")
+    }
+}
+
+/// Compares without stopping at the first different byte.
+priv fn same(given: str, expected: str) -> bool {
+    let a = std.bytes.of_str(given)
+    let b = std.bytes.of_str(expected)
+    std.crypto.ct_eq(a.view_of(), b.view_of())
+}

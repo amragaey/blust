@@ -4,7 +4,7 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 
 | Kind | Purpose | Plugs into | Cells |
 |---|---|---|---|
-| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet |
+| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet, auth |
 | Codecs | Serialization and parsing | functions you call in a handler | |
 | Plugins | Extra capabilities | routes or middleware | |
 | Connectors | External services and databases | your own layer around `app.respond` | [example](../examples/shell) |
@@ -33,6 +33,9 @@ impl cors.Config for Site {
 
 app.use(cors.guard)
 ```
+
+`auth.bearer`, `auth.api_key` and `auth.basic` each read a secret through a trait on your state
+(`auth.Bearer`, `auth.ApiKey`, `auth.Basic`), then `app.use` them.
 
 ## Write one
 

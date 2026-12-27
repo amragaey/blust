@@ -1,0 +1,43 @@
+namespace auth
+
+@derive(Copy)
+struct Secrets {
+    filled: bool,
+}
+
+impl Bearer for Secrets {
+    fn token(state: Self) -> str {
+        if state.filled { "t0ken" } else { "" }
+    }
+}
+
+impl ApiKey for Secrets {
+    fn api_key(state: Self) -> str { "k3y" }
+}
+
+impl Basic for Secrets {
+    fn credentials(state: Self) -> str { "ada:pw" }
+}
+
+fn hello(req: http.Request, mut res: blust.Res, state: Secrets) {
+    res.send("in")
+}
+
+fn status(guard: fn(http.Request, mut blust.Res, Secrets) -> (), filled: bool, name: str, value: str) -> u16 {
+    let app = blust.App.new(Secrets { filled })
+    app.use(guard)
+    app.get("/", hello)
+    let code = app.inject(http.TestReq.get("/").header(name, value)).status
+    let _ = app.close()
+    code
+}
+
+test "right credentials pass, wrong and empty ones do not" {
+    assert status(bearer, true, "authorization", "Bearer t0ken") == 200
+    assert status(bearer, true, "authorization", "Bearer t0keX") == 401
+    assert status(bearer, false, "authorization", "Bearer ") == 401
+    assert status(api_key, true, "x-api-key", "k3y") == 200
+    assert status(api_key, true, "x-api-key", "") == 401
+    assert status(basic, true, "authorization", "Basic YWRhOnB3") == 200
+    assert status(basic, true, "authorization", "Basic bm9wZQ==") == 401
+}
