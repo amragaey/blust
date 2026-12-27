@@ -16,7 +16,7 @@ Thanks for being here this early.
 
 ## Run it locally
 
-Install [Blood v0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23), then:
+Install [Blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), then:
 
 ```sh
 blood pkg fetch

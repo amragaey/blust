@@ -15,19 +15,19 @@ jobs:
         include:
           - os: macos-15
             platform: macos-arm64
-            sha256: f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea927c3e34355
+            sha256: d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566
           - os: ubuntu-24.04
             platform: linux-x86_64
-            sha256: 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a
+            sha256: 0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84
     runs-on: ${{ matrix.os }}
     env:
       BLOOD_TOOLCHAIN: local
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blood 0.0.23 (checksum pinned)
+      - name: Install Blood 0.0.25 (checksum pinned)
         run: |
-          file=blood-0.0.23-${{ matrix.platform }}.tar.gz
-          curl -sSfLO "https://github.com/anomalyco/blood/releases/download/v0.0.23/$file"
+          file=blood-0.0.25-${{ matrix.platform }}.tar.gz
+          curl -sSfLO "https://github.com/anomalyco/blood/releases/download/v0.0.25/$file"
           echo "${{ matrix.sha256 }}  $file" | shasum -a 256 -c -
           mkdir "$RUNNER_TEMP/blood" && tar -xzf "$file" -C "$RUNNER_TEMP/blood" && rm "$file"
           echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
