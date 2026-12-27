@@ -73,6 +73,7 @@ Don't trust us, run it: `sh bench/build.sh && python3 -I bench/run.py`
 - **Tests without sockets.** `app.inject(request)` runs the whole pipeline in-process.
 - **Explicit state.** Every handler receives it as an argument. No globals.
 - **Polite shutdown.** Ctrl-C and SIGTERM let open requests finish.
+- **Production starter.** Dockerfile and a [guide](docs/production.md).
 - **Compiler-checked.** Blood won't let state that holds a lock be silently dropped, and each
   package declares the host capabilities it uses.
 
@@ -133,6 +134,8 @@ blood build --release greet.main -o greet && ./greet
 | `blust.Router.new<S>()`, `app.mount(prefix, router)` | Group routes under a prefix |
 | `app.docs(title)` | Serves `/openapi.json` and `/docs`, behind your middleware |
 | `app.listen(port)` | Serves on `127.0.0.1` until Ctrl-C or SIGTERM |
+| `app.listen_all(port)` | The same on every interface, for containers |
+| `app.build()` `app.respond(req)` | Serve from your own layer, with databases and logging |
 | `app.inject(request)` | Runs one request without a socket |
 | `app.not_found(handler)` | Replaces the default 404 |
 | `app.close()` | Returns the state, when it holds something to release |

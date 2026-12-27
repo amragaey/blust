@@ -1,0 +1,51 @@
+/// A production starting point: configuration from the environment, a health check,
+/// security headers, gzip and an authenticated route.
+namespace server
+
+struct Config {
+    token: str,
+}
+
+impl auth.Bearer for Config {
+    fn token(state: Self) -> str { state.token.clone() }
+}
+
+fn health(req: http.Request, mut res: blust.Res, config: Config) {
+    res.send("ok\n")
+}
+
+/// Middleware that only guards paths under /admin.
+fn admin_only(req: http.Request, mut res: blust.Res, config: Config) {
+    if blust.path(req).starts_with("/admin") {
+        auth.bearer(req, mut res, config)
+    } else {
+        res.next()
+    }
+}
+
+fn stats(req: http.Request, mut res: blust.Res, config: Config) {
+    res.send("all good\n")
+}
+
+fn site(token: str) -> blust.App<Config> {
+    let app = blust.App.new(Config { token: token.clone() })
+    app.use(helmet.secure)
+    app.use(admin_only)
+    app.after(blustgzip.gzip)
+    app.get("/health", health)
+    app.get("/admin/stats", stats)
+    app
+}
+
+pub fn main() {
+    provide { std.sys.Host } {
+        // Unset means every admin request is refused.
+        let token: str = std.sys.Env.var_non_empty("ADMIN_TOKEN") ?? ""
+        let port = std.num.parse_u16(std.sys.Env.var_non_empty("PORT") ?? "8080") ?? 8080u16
+        let app = site(token)
+        std.sys.Stdio.eprintln("listening on 0.0.0.0:${port}")
+        let served: Option<()> = try app.listen_all(port)
+        let _ = app.close()
+        if served is .None { std.sys.Stdio.eprintln("could not listen") }
+    }
+}
