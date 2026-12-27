@@ -1,0 +1,21 @@
+namespace blust
+
+priv fn lost(req: http.Request, mut res: Res, state: ()) {
+    res.send("nothing here")
+}
+
+priv fn here(req: http.Request, mut res: Res, state: ()) {
+    res.send("here")
+}
+
+test "not_found replaces the 404 and leaves the 405 alone" {
+    let app = App.new(())
+    app.get("/here", here)
+    app.not_found(lost)
+    let missing = app.inject(http.TestReq.get("/elsewhere"))
+    assert missing.status == 404 && text(missing) == "nothing here"
+    let wrong = app.inject(http.TestReq.post("/here"))
+    assert wrong.status == 405 && wrong.header("allow") != .None
+    assert app.inject(http.TestReq.get("/here")).status == 200
+    app.close()
+}

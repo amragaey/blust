@@ -18,10 +18,12 @@ pub struct App<S> {
     priv scratch: std.bytes.Bytes,
     /// Set by `docs`; empty means the docs routes do not exist.
     priv title: str,
+    /// Set by `not_found`.
+    priv missing: Option<fn(http.Request, mut Res, S) -> ()>,
 }
 
 pub fn App.new<S: ?Discard>(move state: S) -> App<S> {
-    App { routes: [], middleware: [], state, router: .None, scratch: std.bytes.Bytes.new(), title: "" }
+    App { routes: [], middleware: [], state, router: .None, scratch: std.bytes.Bytes.new(), title: "", missing: .None }
 }
 
 /// Runs `handler` before every matched route, in the order added. It must call
@@ -76,6 +78,6 @@ priv fn braces(path: str) -> str {
 /// Gives the state back. Needed only when the state owns something that must be released,
 /// such as a `std.sync.Mutex`: Blood will not let such a value be silently dropped.
 pub fn App.close<S: ?Discard>(move app: App<S>) -> S {
-    let App { routes: _, middleware: _, state, router: _, scratch: _, title: _ } = move app
+    let App { routes: _, middleware: _, state, router: _, scratch: _, title: _, missing: _ } = move app
     state
 }

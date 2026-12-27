@@ -132,6 +132,7 @@ blood build --release greet.main -o greet && ./greet
 | `app.docs(title)` | Serves `/openapi.json` and `/docs`, behind your middleware |
 | `app.listen(port)` | Serves on `127.0.0.1` until Ctrl-C or SIGTERM |
 | `app.inject(request)` | Runs one request without a socket |
+| `app.not_found(handler)` | Replaces the default 404 |
 | `app.close()` | Returns the state, when it holds something to release |
 
 **Handler:** `fn name(req: http.Request, mut res: blust.Res, state: S)`
