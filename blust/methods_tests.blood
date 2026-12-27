@@ -1,0 +1,27 @@
+namespace blust
+
+priv fn as_get(req: http.Request, mut res: Res, state: ()) {
+    res.set("x-via", "get")
+}
+
+priv fn as_head(req: http.Request, mut res: Res, state: ()) {
+    res.set("x-via", "head")
+}
+
+priv fn allowed(req: http.Request, mut res: Res, state: ()) {
+    res.status(204u16)
+    res.set("allow", "GET, HEAD, OPTIONS")
+}
+
+test "head and options reach their own handlers" {
+    let app = App.new(())
+    app.get("/x", as_get)
+    app.head("/x", as_head)
+    app.options("/x", allowed)
+    let head = app.inject(http.TestReq.head("/x"))
+    assert head.header("x-via") == .Some("head")
+    let options = app.inject(http.TestReq.options("/x"))
+    assert options.status == 204 && options.header("allow") == .Some("GET, HEAD, OPTIONS")
+    assert app.inject(http.TestReq.get("/x")).header("x-via") == .Some("get")
+    app.close()
+}

@@ -22,6 +22,8 @@ priv fn verb(method: http.Method) -> str {
         .Put => "put",
         .Patch => "patch",
         .Delete => "delete",
+        .Head => "head",
+        .Options => "options",
         _ => "",
     }
 }
