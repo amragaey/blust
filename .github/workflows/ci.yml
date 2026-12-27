@@ -35,6 +35,11 @@ jobs:
       - run: blood check
       - run: blood lint
       - run: blood test
+      - name: Starter template builds as a user would, and the skill matches its guide
+        run: |
+          diff template/AGENTS.md <(tail -n +5 skills/blust/SKILL.md)
+          cp -r template "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          blood pkg fetch && blood check && blood lint && blood test
       - name: Serve one real request
         run: |
           blood build --release hello.main -o "$RUNNER_TEMP/hello"

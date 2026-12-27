@@ -174,6 +174,18 @@ blood build --release greet.main -o greet && ./greet
   <img alt="request, router, middleware, handler, response" src="docs/assets/pipeline-light.svg" width="760">
 </picture>
 
+## Build with an AI agent
+
+Start from the template; its [`AGENTS.md`](template/AGENTS.md) teaches your agent Blust.
+
+```sh
+git clone --depth 1 https://github.com/amragaey/blust && cp -r blust/template myapp && cd myapp
+blood pkg lock && blood test
+```
+
+Then ask for what you want. Claude Code users can also install the skill:
+`cp -r blust/skills/blust ~/.claude/skills/`.
+
 ## Cells
 
 The core stays small; plug in what you need. A **cell** is a package: middleware, codec, plugin

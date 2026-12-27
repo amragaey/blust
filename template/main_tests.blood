@@ -1,0 +1,11 @@
+namespace app
+
+test "a note can be created and read back" {
+    let app = site()
+    let made = app.inject(http.TestReq.post("/notes").body_json(r#"{"text":"hi"}"#))
+    assert made.status == 201
+    assert blust.text(app.inject(http.TestReq.get("/notes/1"))) == r#"{"id":1,"text":"hi"}"#
+    assert app.inject(http.TestReq.get("/notes/9")).status == 404
+    assert app.inject(http.TestReq.post("/notes").body_text("nope")).status == 400
+    app.close().close()
+}
