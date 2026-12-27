@@ -1,0 +1,12 @@
+namespace blust
+
+priv fn catches() -> bool {
+    let b = http.RouterBuilder.new()
+    let added: Option<()> = try catch_all(mut b)
+    let router: Option<http.Router> = try b.compile()
+    added is .Some && router is .Some
+}
+
+test "catch_all registers without conflicts" {
+    assert catches()
+}

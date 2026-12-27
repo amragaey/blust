@@ -1,0 +1,27 @@
+/// Serving from your own `http.App` layer, where handlers may use host services:
+/// databases, logging, clocks, outbound calls.
+namespace blust
+
+/// Compiles the routes. Call it once, before handing the app to a layer.
+pub fn App.build<S: ?Discard>(mut app: App<S>) fails { http.RouteConflict } {
+    app.router = .Some(compile(app)?)
+}
+
+/// Runs the whole Blust pipeline for one request. Needs `build` first.
+pub fn App.respond<S: ?Discard>(app: App<S>, mut req: http.Request) -> http.Response {
+    if app.router is .Some(router) {
+        answer(app, router, mut req)
+    } else {
+        http.Response.text(500u16, "call app.build() before app.respond")
+    }
+}
+
+/// Call from the layer's `routes`, so that every request reaches its `handle`.
+pub fn catch_all(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+    let methods: [http.Method; 6] = [.Get, .Post, .Put, .Patch, .Delete, .Options]
+    for i in 0..6u64 {
+        // Every route needs its own id, or the router reports a conflict.
+        b.add(methods[i], "/", (i * 2u64).to_u32())?
+        b.add(methods[i], "/*path", (i * 2u64 + 1u64).to_u32())?
+    }
+}

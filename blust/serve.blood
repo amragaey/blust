@@ -104,9 +104,23 @@ pub fn App.listen<S: ?Discard>(mut app: App<S>, port: u16)
     needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals }
     fails { std.sys.IoError, http.RouteConflict }
 {
-    app.router = .Some(compile(app)?)
-    let listener = http.listen(port)?
+    app.serve(http.listen(port)?)?
+}
+
+/// Like `listen`, but on every interface, for containers and servers.
+pub fn App.listen_all<S: ?Discard>(mut app: App<S>, port: u16)
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals }
+    fails { std.sys.IoError, http.RouteConflict }
+{
+    app.serve(http.listen_on(0u32, port)?)?
+}
+
+priv fn App.serve<S: ?Discard>(mut app: App<S>, move listener: std.os.Fd)
+    needs { std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals }
+    fails { std.sys.IoError, http.RouteConflict }
+{
     defer { std.sys.Net.close(move listener) ?? () }
+    app.router = .Some(compile(app)?)
     let signals = std.sys.Signals.open([.Int, .Term])?
     defer signals.close() ?? ()
     http.serve_on_signals_handler_plain(listener, mut app, signals, http.ServeOptions {})?
