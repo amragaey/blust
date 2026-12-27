@@ -1,0 +1,19 @@
+/// A token bucket for the whole server. Implement `Limited` on your state, then
+/// `app.use(blustlimit.throttle)`.
+namespace blustlimit
+
+pub trait Limited {
+    /// Create it once, in your state: `ratelimit.AtomicLimiter.new(..)`.
+    fn limiter(state: Self) -> view ratelimit.AtomicLimiter from { state }
+}
+
+/// Answers 429 with `retry-after` once the bucket is empty.
+pub fn throttle<S: Limited + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
+    if state.limiter().allow(std.perf.now_ns()) {
+        res.next()
+    } else {
+        res.status(429u16)
+        res.set("retry-after", "1")
+        res.send("too many requests")
+    }
+}
