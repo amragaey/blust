@@ -12,13 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-15
-            platform: macos-arm64
-            sha256: d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566
-          - os: ubuntu-24.04
-            platform: linux-x86_64
-            sha256: 0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84
+        # Pull requests run Linux only, so they are not held up by the macOS queue.
+        # macOS runs after the merge to main.
+        include: ${{ fromJSON(github.event_name == 'pull_request'
+          && '[{"os":"ubuntu-24.04","platform":"linux-x86_64","sha256":"0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84"}]'
+          || '[{"os":"macos-15","platform":"macos-arm64","sha256":"d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566"},{"os":"ubuntu-24.04","platform":"linux-x86_64","sha256":"0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84"}]') }}
     runs-on: ${{ matrix.os }}
     env:
       BLOOD_TOOLCHAIN: local
