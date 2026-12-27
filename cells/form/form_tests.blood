@@ -1,0 +1,16 @@
+namespace blustform
+
+fn submit(req: http.Request, mut res: blust.Res, state: ()) {
+    res.send("${field(req, "name")}|${field(req, "nope")}")
+}
+
+test "fields are decoded, and other content types are ignored" {
+    let app = blust.App.new(())
+    app.post("/", submit)
+    let form = http.TestReq.post("/")
+        .header("content-type", "application/x-www-form-urlencoded")
+        .body_text("name=Ada+L%21&x=1")
+    assert blust.text(app.inject(form)) == "Ada L!|"
+    assert blust.text(app.inject(http.TestReq.post("/").body_text("name=a"))) == "|"
+    app.close()
+}

@@ -1,0 +1,17 @@
+/// Reads `application/x-www-form-urlencoded` bodies.
+namespace blustform
+
+/// The decoded field called `name`, or "" when absent or the body is not a form.
+pub fn field(req: http.Request, name: str) -> str {
+    let kind: str = req.header("content-type") ?? ""
+    if !kind.starts_with("application/x-www-form-urlencoded") { return "" }
+    let text: str = match try std.text.from_utf8(req.body_bytes().to_vec()) {
+        .Ok(t) => t,
+        .Err(_) => return "",
+    }
+    let pairs = http.Form.parse(text)
+    for pair in pairs {
+        if pair.0 == name { return pair.1.clone() }
+    }
+    ""
+}
