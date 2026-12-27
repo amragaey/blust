@@ -10,10 +10,11 @@ pub struct Res {
     priv headers: Vec<(str, str)>,
     priv code: u16,
     priv proceed: bool,
+    priv locals: Vec<(str, str)>,
 }
 
 pub fn Res.new() -> Res {
-    Res { out: http.Response.empty(200u16), headers: [], code: 200u16, proceed: false }
+    Res { out: http.Response.empty(200u16), headers: [], code: 200u16, proceed: false, locals: [] }
 }
 
 /// Sets the status of whatever is sent.
@@ -33,9 +34,62 @@ pub fn Res.html(mut res: Res, move markup: str) {
     res.out = http.Response.text(res.code, markup).with_content_type("text/html; charset=utf-8")
 }
 
-/// Sets a response header.
+/// Sends bytes with the given content type.
+pub fn Res.bytes(mut res: Res, move body: Vec<u8>, content_type: str) {
+    res.out = http.Response.bytes(res.code, body).with_content_type(content_type)
+}
+
+/// Sets a response header, replacing any set earlier under the same name.
 pub fn Res.set(mut res: Res, name: str, value: str) {
+    let lower = std.text.ascii_lower_str(name)
+    res.headers.retain({ h => std.text.ascii_lower_str(h.0) != lower })
     res.headers.push((name.clone(), value.clone()))
+}
+
+/// Adds a header without replacing, for repeatable ones such as `set-cookie`.
+pub fn Res.append(mut res: Res, name: str, value: str) {
+    res.headers.push((name.clone(), value.clone()))
+}
+
+/// A response header set so far, or "".
+pub fn Res.header(res: Res, name: str) -> str {
+    let lower = std.text.ascii_lower_str(name)
+    for h in res.headers {
+        if std.text.ascii_lower_str(h.0) == lower { return h.1.clone() }
+    }
+    ""
+}
+
+/// The status as it stands.
+pub fn Res.code(res: Res) -> u16 {
+    res.code
+}
+
+pub fn Res.content_type(res: Res) -> str {
+    res.out.content_type.clone()
+}
+
+/// A copy of the body as it stands.
+pub fn Res.body(res: Res) -> Vec<u8> {
+    match res.out.body {
+        .Text(t) => std.bytes.of_str(t),
+        .Bytes(b) => b.clone(),
+        _ => [],
+    }
+}
+
+/// Keeps a value for the rest of this request, such as the signed-in user.
+pub fn Res.put(mut res: Res, key: str, value: str) {
+    res.locals.push((key.clone(), value.clone()))
+}
+
+/// A value kept by `put`, or "".
+pub fn Res.local(res: Res, key: str) -> str {
+    let value: str = ""
+    for entry in res.locals {
+        if entry.0 == key { value = entry.1.clone() }
+    }
+    value
 }
 
 pub fn Res.redirect(mut res: Res, location: str) {
@@ -50,10 +104,10 @@ pub fn Res.next(mut res: Res) {
 }
 
 pub fn Res.finish(move res: Res) -> http.Response {
-    let Res { out, headers, code, proceed: _ } = move res
+    let Res { out, headers, code, proceed: _, locals: _ } = move res
     out.status = code
     for header in headers {
-        out = out.with_header(header.0, header.1)
+        out = out.with_added_header(header.0, header.1)
     }
     out
 }

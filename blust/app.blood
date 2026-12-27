@@ -12,6 +12,7 @@ pub struct App<S> {
     priv routes: Vec<Route<S>>,
     priv middleware: Vec<fn(http.Request, mut Res, S) -> ()>,
     priv state: S,
+    priv hooks: Vec<fn(http.Request, mut Res, S) -> ()>,
     /// Set by `listen`, which compiles the routes before serving.
     priv router: Option<http.Router>,
     /// Each request's bytes are copied here; the buffer is reused between requests.
@@ -23,13 +24,18 @@ pub struct App<S> {
 }
 
 pub fn App.new<S: ?Discard>(move state: S) -> App<S> {
-    App { routes: [], middleware: [], state, router: .None, scratch: std.bytes.Bytes.new(), title: "", missing: .None }
+    App { routes: [], middleware: [], hooks: [], state, router: .None, scratch: std.bytes.Bytes.new(), title: "", missing: .None }
 }
 
-/// Runs `handler` before every matched route, in the order added. It must call
+/// Runs `handler` before every request, matched or not, in the order added. It must call
 /// `res.next()` to continue; otherwise what it wrote to `res` is the response.
 pub fn App.use<S: ?Discard>(mut app: App<S>, handler: fn(http.Request, mut Res, S) -> ()) {
     app.middleware.push(handler)
+}
+
+/// Runs `handler` after the response is written, for every request. It may change it.
+pub fn App.after<S: ?Discard>(mut app: App<S>, handler: fn(http.Request, mut Res, S) -> ()) {
+    app.hooks.push(handler)
 }
 
 /// Registers `handler` for any method. `path` may use `:name` or `{name}` for parameters.
@@ -78,6 +84,6 @@ priv fn braces(path: str) -> str {
 /// Gives the state back. Needed only when the state owns something that must be released,
 /// such as a `std.sync.Mutex`: Blood will not let such a value be silently dropped.
 pub fn App.close<S: ?Discard>(move app: App<S>) -> S {
-    let App { routes: _, middleware: _, state, router: _, scratch: _, title: _, missing: _ } = move app
+    let App { routes: _, middleware: _, hooks: _, state, router: _, scratch: _, title: _, missing: _ } = move app
     state
 }
