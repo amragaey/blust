@@ -14,5 +14,5 @@ checked before load is applied. FastAPI gets a quarter of the requests to keep r
 
 The published tables compare frameworks. The script also measures plain HTTP libraries
 (Blood `http`, Node `http`, Go `net/http`); their rows are in `results/runs.tsv`. In the
-2026-12-26 run, Blust served 5% fewer plaintext and 10% fewer JSON requests than Blood's own
+2026-12-27 run, Blust served 13% fewer plaintext and 11% fewer JSON requests than Blood's own
 `http` package, which it is built on. That gap is what we optimise next.
