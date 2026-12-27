@@ -20,6 +20,8 @@ pub struct App<S> {
     /// The last `Date` header seen and the time it stands for, so it is parsed once a second.
     priv date: str,
     priv now: i64,
+    /// JSON Schemas by operation: ("post /users", request body, response body).
+    priv schemas: Vec<(str, str, str)>,
     /// Set by `docs`; empty means the docs routes do not exist.
     priv title: str,
     /// Set by `not_found`.
@@ -27,7 +29,7 @@ pub struct App<S> {
 }
 
 pub fn App.new<S: ?Discard>(move state: S) -> App<S> {
-    App { routes: [], middleware: [], hooks: [], state, router: .None, scratch: std.bytes.Bytes.new(), date: "", now: 0, title: "", missing: .None }
+    App { routes: [], middleware: [], hooks: [], state, router: .None, scratch: std.bytes.Bytes.new(), date: "", now: 0, schemas: [], title: "", missing: .None }
 }
 
 /// Runs `handler` before every request, matched or not, in the order added. It must call
@@ -87,6 +89,6 @@ priv fn braces(path: str) -> str {
 /// Gives the state back. Needed only when the state owns something that must be released,
 /// such as a `std.sync.Mutex`: Blood will not let such a value be silently dropped.
 pub fn App.close<S: ?Discard>(move app: App<S>) -> S {
-    let App { routes: _, middleware: _, hooks: _, state, router: _, scratch: _, date: _, now: _, title: _, missing: _ } = move app
+    let App { routes: _, middleware: _, hooks: _, state, router: _, scratch: _, date: _, now: _, schemas: _, title: _, missing: _ } = move app
     state
 }

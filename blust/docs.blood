@@ -4,12 +4,41 @@ namespace blust
 /// Serves `/openapi.json` and `/docs`. Off unless you call it. Middleware runs first, so an
 /// auth check also guards the docs.
 ///
-/// Routes are registered at run time, so the document has paths, methods and path
-/// parameters, but no body or response schemas.
+/// The document has paths, methods and path parameters from the routes, and the bodies you
+/// describe with `schema`.
 pub fn App.docs<S: ?Discard>(mut app: App<S>, title: str) {
     app.title = title.clone()
     app.on(.Get, "/openapi.json", documented)
     app.on(.Get, "/docs", documented)
+}
+
+/// Adds JSON Schemas for one operation to `/openapi.json`: the request body, and the body of
+/// a 200 response. Pass "" for none. They document the API; they do not validate requests.
+pub fn App.schema<S: ?Discard>(mut app: App<S>, method: http.Method, path: str, body: str, response: str = "") {
+    app.schemas.push(("${verb(method)} ${braces(path)}", body.clone(), response.clone()))
+}
+
+/// The `requestBody` and `responses` members of one operation.
+priv fn bodies<S: ?Discard>(app: App<S>, operation: str) -> str {
+    for i in 0..app.schemas.len() {
+        if app.schemas[i].0 == operation {
+            let out: str = ""
+            if app.schemas[i].1 != "" {
+                out.push("\"requestBody\":{\"required\":true,${content(app.schemas[i].1)}},")
+            }
+            if app.schemas[i].2 != "" {
+                out.push("\"responses\":{\"200\":{\"description\":\"response\",${content(app.schemas[i].2)}}}")
+            } else {
+                out.push("\"responses\":{\"default\":{\"description\":\"response\"}}")
+            }
+            return out
+        }
+    }
+    "\"responses\":{\"default\":{\"description\":\"response\"}}"
+}
+
+priv fn content(schema: str) -> str {
+    "\"content\":{\"application/json\":{\"schema\":${schema}}}"
 }
 
 /// Stands in for the two docs routes; `answer` writes their bodies.
@@ -59,7 +88,8 @@ priv fn openapi<S: ?Discard>(app: App<S>) -> str {
             if app.routes[i].pattern == path && method != "" {
                 if !first_method { out.push(",") }
                 first_method = false
-                out.push("${quote(method)}:{\"parameters\":[${parameters}],\"responses\":{\"default\":{\"description\":\"response\"}}}")
+                let described = bodies(app, "${method} ${path}")
+                out.push("${quote(method)}:{\"parameters\":[${parameters}],${described}}")
             }
         }
         out.push("}")
