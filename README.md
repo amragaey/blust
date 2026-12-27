@@ -31,29 +31,29 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 
 ## Benchmarks
 
-**Top throughput of the seven frameworks we measured, on 2.3 MiB of memory.**
+**Top throughput of the seven frameworks we measured, on 2.2 MiB of memory.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/throughput-json-dark.svg">
-  <img alt="JSON requests per second: Blust 230k, Axum 223k, Fastify 155k, Gin 144k, Hono 142k, Express 95k, FastAPI 15k" src="docs/assets/throughput-json-light.svg" width="760">
+  <img alt="JSON requests per second: Blust 227k, Axum 220k, Fastify 153k, Gin 144k, Hono 140k, Express 95k, FastAPI 15k" src="docs/assets/throughput-json-light.svg" width="760">
 </picture>
 
 <br><br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/footprint-dark.svg">
-  <img alt="Memory: Blust 2.3 MiB against 13 to 116 MiB. First response: Blust 14 ms, Axum and Gin 9 ms, others 42 to 176 ms" src="docs/assets/footprint-light.svg" width="760">
+  <img alt="Memory: Blust 2.2 MiB against 12 to 117 MiB. First response: Blust 11 ms, Axum and Gin 8 ms, others 42 to 180 ms" src="docs/assets/footprint-light.svg" width="760">
 </picture>
 
 | Framework | Language | Plaintext req/s | JSON req/s | p99 ms (JSON) | Memory MiB | First response ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **Blust** | Blood | **240,294** | **229,895** | 0.49 | **2.3** | 14 |
-| Axum | Rust | 227,303 | 223,299 | **0.38** | 12.9 | **9** |
-| Fastify | Node | 161,885 | 155,062 | 0.80 | 114.8 | 65 |
-| Gin | Go | 152,964 | 143,988 | 0.89 | 16.0 | **9** |
-| Hono | Node | 155,616 | 142,106 | 0.87 | 105.1 | 42 |
-| Express | Node | 104,038 | 95,371 | 1.30 | 115.9 | 49 |
-| FastAPI | Python | 21,044 | 14,888 | 8.38 | 44.8 | 176 |
+| **Blust** | Blood | **240,745** | **227,095** | 0.49 | **2.2** | 11 |
+| Axum | Rust | 221,420 | 219,631 | **0.39** | 12.4 | **8** |
+| Fastify | Node | 161,404 | 153,002 | 0.81 | 117.4 | 61 |
+| Gin | Go | 154,716 | 144,036 | 0.90 | 16.1 | **8** |
+| Hono | Node | 152,510 | 139,929 | 0.88 | 106.9 | 42 |
+| Express | Node | 103,685 | 94,522 | 1.31 | 113.2 | 48 |
+| FastAPI | Python | 20,523 | 14,634 | 8.58 | 44.8 | 180 |
 
 On JSON that is **2.4× Express**, and a nose ahead of **Axum**, which has the better p99.
 

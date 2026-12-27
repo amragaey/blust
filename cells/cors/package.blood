@@ -1,6 +1,6 @@
 Package {
     name: "blust.cors"
-    version: "0.3.0"
+    version: "0.3.1"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "blust", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
