@@ -28,12 +28,14 @@
 
 ## Startup (process start to first response)
 
+Median of 50 warm starts, retrying every 0.2 ms.
+
 | Server | ms (median) |
 | --- | ---: |
-| Blust | 11 |
-| Axum | 8 |
-| Gin | 8 |
-| Fastify | 61 |
-| Hono | 42 |
-| Express | 48 |
-| FastAPI | 180 |
+| Blust | 2.4 |
+| Axum | 2.5 |
+| Gin | 5.0 |
+| Fastify | 57.2 |
+| Hono | 36.3 |
+| Express | 44.3 |
+| FastAPI | 166.6 |

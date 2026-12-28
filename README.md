@@ -42,18 +42,18 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/footprint-dark.svg">
-  <img alt="Memory: Blust 2.2 MiB against 12 to 117 MiB. First response: Blust 11 ms, Axum and Gin 8 ms, others 42 to 180 ms" src="docs/assets/footprint-light.svg" width="760">
+  <img alt="Memory: Blust 2.2 MiB against 12 to 117 MiB. First response: Blust 2.4 ms, Axum 2.5 ms, Gin 5.0 ms, others 36 to 167 ms" src="docs/assets/footprint-light.svg" width="760">
 </picture>
 
 | Framework | Language | Plaintext req/s | JSON req/s | p99 ms (JSON) | Memory MiB | First response ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **Blust** | Blood | **240,745** | **227,095** | 0.49 | **2.2** | 11 |
-| Axum | Rust | 221,420 | 219,631 | **0.39** | 12.4 | **8** |
-| Fastify | Node | 161,404 | 153,002 | 0.81 | 117.4 | 61 |
-| Gin | Go | 154,716 | 144,036 | 0.90 | 16.1 | **8** |
-| Hono | Node | 152,510 | 139,929 | 0.88 | 106.9 | 42 |
-| Express | Node | 103,685 | 94,522 | 1.31 | 113.2 | 48 |
-| FastAPI | Python | 20,523 | 14,634 | 8.58 | 44.8 | 180 |
+| **Blust** | Blood | **240,745** | **227,095** | 0.49 | **2.2** | **2.4** |
+| Axum | Rust | 221,420 | 219,631 | **0.39** | 12.4 | **2.5** |
+| Fastify | Node | 161,404 | 153,002 | 0.81 | 117.4 | 57 |
+| Gin | Go | 154,716 | 144,036 | 0.90 | 16.1 | 5.0 |
+| Hono | Node | 152,510 | 139,929 | 0.88 | 106.9 | 36 |
+| Express | Node | 103,685 | 94,522 | 1.31 | 113.2 | 44 |
+| FastAPI | Python | 20,523 | 14,634 | 8.58 | 44.8 | 167 |
 
 On JSON that is **2.4× Express**, and a nose ahead of **Axum**, which has the better p99.
 

@@ -82,7 +82,7 @@ throughput("plaintext", "Plaintext requests per second", "one core · higher is 
 def footprint(c):
     out = []
     for x0, title, key, unit, fmt in ((0, "Memory under load", "rss_mib", "MiB", "{:,.1f}"),
-                                      (400, "Time to first response", "startup_ms", "ms", "{:,.0f}")):
+                                      (400, "Time to first response", "startup_ms", "ms", None)):
         data = sorted((med(s, key), s) for s in names)
         top = data[-1][0]
         out += [text(x0, 24, title, 18, c["ink"], 800), text(x0, 45, f"{unit} · lower is better", 13, c["muted"])]
@@ -90,12 +90,12 @@ def footprint(c):
             y, w, ours = 64 + i * 30, max(4, 190 * v / top), s == "Blust"
             out += [text(x0 + 66, y + 14, s, 13, c["ink"], 800 if ours else 500, "end"),
                     bar(x0 + 76, y, w, 18, c["red"] if ours else c["rest"], i * 0.06),
-                    text(f"{x0 + 76 + w + 8:.0f}", y + 14, fmt.format(v), 12,
+                    text(f"{x0 + 76 + w + 8:.0f}", y + 14, fmt.format(v) if fmt else f"{v:,.1f}" if v < 10 else f"{v:,.0f}", 12,
                          c["ink"] if ours else c["muted"], 800 if ours else 500, font=MONO)]
     return "".join(out)
 
 svg("footprint", 760, 64 + 30 * len(names), "Memory and startup",
-    "; ".join(f"{s}: {med(s, 'rss_mib'):.1f} MiB, {med(s, 'startup_ms'):.0f} ms" for s in names), footprint)
+    "; ".join(f"{s}: {med(s, 'rss_mib'):.1f} MiB, {med(s, 'startup_ms'):.1f} ms" for s in names), footprint)
 
 # ---- the request pipeline --------------------------------------------------------------------
 def pipeline(c):
