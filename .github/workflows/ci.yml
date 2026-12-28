@@ -8,25 +8,18 @@ permissions:
   contents: read
 
 jobs:
+  # Linux only for now: hosted macOS runners were often unavailable.
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        # Pull requests run Linux only, so they are not held up by the macOS queue.
-        # macOS runs after the merge to main.
-        include: ${{ fromJSON(github.event_name == 'pull_request'
-          && '[{"os":"ubuntu-24.04","platform":"linux-x86_64","sha256":"0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84"}]'
-          || '[{"os":"macos-15","platform":"macos-arm64","sha256":"d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566"},{"os":"ubuntu-24.04","platform":"linux-x86_64","sha256":"0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84"}]') }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-24.04
     env:
       BLOOD_TOOLCHAIN: local
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Install Blood 0.0.25 (checksum pinned)
         run: |
-          file=blood-0.0.25-${{ matrix.platform }}.tar.gz
+          file=blood-0.0.25-linux-x86_64.tar.gz
           curl -sSfLO "https://github.com/anomalyco/blood/releases/download/v0.0.25/$file"
-          echo "${{ matrix.sha256 }}  $file" | shasum -a 256 -c -
+          echo "0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84  $file" | shasum -a 256 -c -
           mkdir "$RUNNER_TEMP/blood" && tar -xzf "$file" -C "$RUNNER_TEMP/blood" && rm "$file"
           echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
       - run: blood pkg fetch
