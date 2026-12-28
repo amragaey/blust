@@ -45,7 +45,7 @@ Please report vulnerabilities through GitHub's private security advisories, not 
 
 ## CI
 
-Pull requests run on Linux. macOS runs after the merge to `main`; if it fails there, fix it first.
+CI runs on Linux only for now. If you work on macOS, run `blood test` there before you open a pull request.
 
 ## Website
 
