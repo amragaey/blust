@@ -14,6 +14,10 @@ Thanks for being here this early.
    resolved.
 5. We **squash merge**, so the pull request title becomes the commit message.
 
+## Add a cell
+
+The easiest way to contribute: [Write a cell](docs/writing-cells.md).
+
 ## Run it locally
 
 Install [Blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), then:

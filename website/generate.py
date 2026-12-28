@@ -16,7 +16,7 @@ REPO = "https://github.com/amragaey/blust"
 SITE = os.environ.get("SITE_URL", "https://blust.dev")
 # Links between repository files that have a page of their own.
 PAGES = {
-    "docs/cells.md": "cells/overview", "docs/production.md": "production/deploy",
+    "docs/cells.md": "cells/overview", "docs/writing-cells.md": "cells/write-a-cell", "docs/production.md": "production/deploy",
     "docs/limitations.md": "production/limitations", "template/AGENTS.md": "project/ai-agents",
     "CONTRIBUTING.md": "project/contributing", "SECURITY.md": "production/security",
     "examples/shell": "examples/shell", "examples/server": "examples/server",
@@ -176,6 +176,7 @@ for source in sorted((WEB / "pages").rglob("*.md*")):
 
 # Cells: one page each, from the package's own comments and public items.
 page("cells/overview", "Cells", whole("docs/cells.md"), "Optional packages you plug into the core.", 0, "Overview")
+page("cells/write-a-cell", "Write a cell", whole("docs/writing-cells.md"), "Add your own cell to Blust.", 1)
 for folder in sorted((ROOT / "cells").iterdir()):
     if not (folder / "package.blood").exists():
         continue

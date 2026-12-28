@@ -48,10 +48,8 @@ requires `exp` and `sub`, and hands the subject to your handler as `res.local("s
 
 ## Write one
 
-1. A folder in `cells/<name>` with a `package.blood` that depends on `blust`. Name the package
-   `blust.<name>` and use the same namespace: Blood requires the two to match.
-2. Middleware is `pub fn name<S: ?Discard>(req: http.Request, mut res: blust.Res, state: S)`.
-3. Take configuration through a trait on the state. Stored functions cannot capture values.
-4. No host services inside a cell's handler. Cells that need I/O are connectors, and are called
-   from the user's layer.
-5. A test for what it allows, and one for what it refuses.
+Anyone can add a cell. Follow [Write a cell](writing-cells.md): three files, a test and a pull request.
+
+## Community cells
+
+Cells maintained outside this repository. None yet.
