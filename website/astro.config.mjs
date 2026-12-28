@@ -2,9 +2,9 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { readFileSync } from 'node:fs';
 
-// For blust.dev: SITE_URL=https://blust.dev SITE_BASE=/ (generate.py reads SITE_BASE too).
-const site = process.env.SITE_URL ?? 'https://amragaey.github.io';
-const base = (process.env.SITE_BASE ?? '/blust').replace(/\/$/, '');
+// SITE_URL and SITE_BASE override the address (generate.py reads SITE_BASE too).
+const site = process.env.SITE_URL ?? 'https://blust.dev';
+const base = (process.env.SITE_BASE ?? '').replace(/\/$/, '');
 const blood = JSON.parse(readFileSync(new URL('./blood.tmLanguage.json', import.meta.url), 'utf8'));
 const group = (label, directory) => ({ label, items: [{ autogenerate: { directory } }] });
 

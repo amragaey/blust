@@ -6,7 +6,7 @@ import sys
 import urllib.parse
 
 DIST = pathlib.Path(__file__).resolve().parent / "dist"
-BASE = os.environ.get("SITE_BASE", "/blust").rstrip("/")
+BASE = os.environ.get("SITE_BASE", "").rstrip("/")
 
 
 class Page(html.parser.HTMLParser):
