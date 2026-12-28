@@ -42,3 +42,13 @@ Please report vulnerabilities through GitHub's private security advisories, not 
 ## CI
 
 Pull requests run on Linux. macOS runs after the merge to `main`; if it fails there, fix it first.
+
+## Website
+
+The site in `website/` is built from this repository: the README, `docs/`, the agent guide, the
+examples and `///` comments. Guide samples live in `examples/guide`, so `blood test` checks them.
+Every public item needs a `///` comment.
+
+```sh
+cd website && npm ci --ignore-scripts && npm run build   # or: npm run dev
+```

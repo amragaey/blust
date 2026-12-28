@@ -2,14 +2,17 @@
 /// state, then `app.use(blust.auth.bearer)`. A missing or empty secret refuses everyone.
 namespace blust.auth
 
+/// Gives `bearer` the expected token.
 pub trait Bearer {
     fn token(state: Self) -> str
 }
 
+/// Gives `api_key` the expected key.
 pub trait ApiKey {
     fn api_key(state: Self) -> str
 }
 
+/// Gives `basic` the expected credentials.
 pub trait Basic {
     /// "user:password".
     fn credentials(state: Self) -> str

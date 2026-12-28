@@ -1,0 +1,15 @@
+{
+  "name": "blust-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "python3 -I generate.py",
+    "dev": "npm run generate && astro dev",
+    "build": "npm run generate && astro build && python3 -I check_links.py"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.4",
+    "@fontsource/space-grotesk": "^5.0.0",
+    "astro": "^7.2.10"
+  }
+}

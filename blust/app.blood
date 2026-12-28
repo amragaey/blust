@@ -28,6 +28,7 @@ pub struct App<S> {
     priv missing: Option<fn(http.Request, mut Res, S) -> ()>,
 }
 
+/// An app with no routes. Every handler receives `state`.
 pub fn App.new<S: ?Discard>(move state: S) -> App<S> {
     App { routes: [], middleware: [], hooks: [], state, router: .None, scratch: std.bytes.Bytes.new(), date: "", now: 0, schemas: [], title: "", missing: .None }
 }
@@ -48,22 +49,27 @@ pub fn App.on<S: ?Discard>(mut app: App<S>, method: http.Method, path: str, hand
     app.routes.push(Route { method, pattern: braces(path), handler })
 }
 
+/// Registers a GET handler.
 pub fn App.get<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     app.on(.Get, path, handler)
 }
 
+/// Registers a POST handler.
 pub fn App.post<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     app.on(.Post, path, handler)
 }
 
+/// Registers a PUT handler.
 pub fn App.put<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     app.on(.Put, path, handler)
 }
 
+/// Registers a PATCH handler.
 pub fn App.patch<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     app.on(.Patch, path, handler)
 }
 
+/// Registers a DELETE handler.
 pub fn App.delete<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     app.on(.Delete, path, handler)
 }

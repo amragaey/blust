@@ -2,6 +2,7 @@
 /// `app.use(blust.ratelimit.throttle)`.
 namespace blust.ratelimit
 
+/// Gives `throttle` its limiter.
 pub trait Limited {
     /// Create it once, in your state: `ratelimit.AtomicLimiter.new(..)`.
     fn limiter(state: Self) -> view ratelimit.AtomicLimiter from { state }

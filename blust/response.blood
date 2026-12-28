@@ -14,6 +14,7 @@ pub struct Res {
     priv now: i64,
 }
 
+/// An empty 200 response. Blust makes one per request; you rarely call this.
 pub fn Res.new() -> Res {
     Res { out: http.Response.empty(200u16), headers: [], code: 200u16, proceed: false, locals: [], now: 0 }
 }
@@ -23,14 +24,17 @@ pub fn Res.status(mut res: Res, code: u16) {
     res.code = code
 }
 
+/// Sends `text` as `text/plain`.
 pub fn Res.send(mut res: Res, move text: str) {
     res.out = http.Response.text(res.code, text)
 }
 
+/// Sends `value` as JSON.
 pub fn Res.json<T: std.Json>(mut res: Res, value: T) {
     res.out = http.Response.json(res.code, value)
 }
 
+/// Sends `markup` as HTML. Nothing is escaped: escape user input yourself.
 pub fn Res.html(mut res: Res, move markup: str) {
     res.out = http.Response.text(res.code, markup).with_content_type("text/html; charset=utf-8")
 }
@@ -66,6 +70,7 @@ pub fn Res.code(res: Res) -> u16 {
     res.code
 }
 
+/// The content type of the body as it stands.
 pub fn Res.content_type(res: Res) -> str {
     res.out.content_type.clone()
 }
@@ -98,6 +103,7 @@ pub fn Res.local(res: Res, key: str) -> str {
     value
 }
 
+/// Answers 302 with a `location` header.
 pub fn Res.redirect(mut res: Res, location: str) {
     res.code = 302u16
     res.out = http.Response.empty(302u16)
@@ -109,6 +115,7 @@ pub fn Res.next(mut res: Res) {
     res.proceed = true
 }
 
+/// Turns the builder into the response that is sent. Blust calls this for you.
 pub fn Res.finish(move res: Res) -> http.Response {
     let Res { out, headers, code, proceed: _, locals: _, now: _ } = move res
     out.status = code
