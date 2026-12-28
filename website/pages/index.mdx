@@ -5,29 +5,129 @@ template: splash
 hero:
   title: Routes go brrr.
   tagline: Blust is a tiny Express-style web framework for Blood. Small core, optional cells, ready for your AI agent.
+  image:
+    # The mark from docs/assets/logo-light.svg, in parts so that each one can move.
+    html: >-
+      <svg class="mark" viewBox="6 4 180 140" role="img" aria-label="Blust logo: a drop with a spark inside and speed lines behind">
+      <g class="mark-lines"><path d="M14 74H74"/><path d="M34 96H80"/><path d="M30 52H68"/></g>
+      <g class="mark-shake"><g class="mark-drop"><path class="mark-outline" pathLength="1" d="M134 12C134 12 90 62 90 92a44 44 0 0 0 88 0C178 62 134 12 134 12Z"/>
+      <path class="mark-bolt" d="M143 52l-30 44h19l-9 34 33-48h-20z"/></g></g></svg>
   actions:
     - text: Get started
       link: {{base}}/start/install/
       variant: primary
+    - text: See the cells
+      link: "#cells"
+      variant: secondary
     - text: GitHub
       link: https://github.com/amragaey/blust
-      variant: minimal
+      variant: secondary
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import LandingMotion from '../../components/LandingMotion.astro';
 
-## Looks like Express. Runs as a native binary.
+export const cells = [
+  ['helmet', 'Security headers'],
+  ['cors', 'Cross-origin requests'],
+  ['ratelimit', 'Token bucket'],
+  ['auth', 'Bearer, API key, basic'],
+  ['jwt', 'HS256 tokens'],
+  ['files', 'Assets with ETags'],
+  ['compress', 'Gzip responses'],
+  ['form', 'Form fields'],
+];
 
-{{region:routing}}
+## Write&nbsp;it. Build&nbsp;it. Call&nbsp;it.
 
-```sh
+This is a whole app. If you know Express, [you already know most of it]({{base}}/project/express/).
+
+<div class="demo">
+<div class="demo-code">
+
+{{file:examples/hello/main.blood}}
+
+</div>
+<div class="demo-run">
+
+```sh title="Terminal"
+blood build --release hello.main -o hello
+./hello &
 curl localhost:3000/
-# hello
+# Hello, World!
 ```
 
-## Three commands
+<dl class="facts">
+  <div><dt>First response</dt><dd>11 ms</dd></div>
+  <div><dt>Memory</dt><dd>2.2 MiB</dd></div>
+  <div><dt>Binary</dt><dd>&lt; 1 MB</dd></div>
+</dl>
 
-Needs [Blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25).
+<p class="demo-foot"><span>The benchmark app on an Apple M4 Max. [Method]({{base}}/project/benchmarks/)</span> <button type="button" class="pill needs-js" id="replay">Replay</button></p>
+
+</div>
+</div>
+
+## Cells
+
+The core stays small. Everything else is a **cell**: a package you plug in only if you want it. Add its `Dep` line to `package.blood`, then use it with one line of code.
+
+<div class="cells" id="cell-demo">
+<div class="cells-ring">
+  <div class="cells-core"><img src="{{base}}/favicon.svg" alt="" width="40" height="40" /><span>core</span></div>
+  <ul aria-label="Cells, pressed when plugged in">
+    {cells.map(([name], i) => <li style={`--a:${i * 45 - 90}deg`}><button type="button" aria-pressed="true" disabled>{name}</button></li>)}
+  </ul>
+</div>
+<div class="cells-code">
+
+```blood title="main.blood"
+let app = blust.App.new(state)
+app.use(blust.helmet.secure)
+app.use(blust.cors.open)
+app.use(blust.ratelimit.throttle)
+app.use(blust.auth.api_key)
+app.use(blust.jwt.verify)
+app.use(blust.files.serve)
+app.after(blust.compress.gzip)
+
+// and in a handler:
+let name = blust.form.field(req, "name")
+```
+
+<p class="demo-foot needs-js"><span>Select a cell to plug it in or out.</span> <button type="button" class="pill" id="plug-all">Unplug all</button></p>
+
+`ratelimit`, `auth`, `jwt` and `files` also ask your state for something, such as a key: you implement one small trait.
+
+</div>
+</div>
+
+<ul class="cell-list">
+  {cells.map(([name, what]) => <li><a href={`{{base}}/cells/${name}/`}>{name}</a><span>{what}</span></li>)}
+</ul>
+
+[How cells work, and how to write one]({{base}}/cells/overview/).
+
+## In the core
+
+<CardGrid>
+  <Card title="Express shape">`app.get`, `app.use`, `res.json`, `res.next()`, and routers you mount under a prefix. [Routing]({{base}}/guide/routing/).</Card>
+  <Card title="Auto docs">One line, `app.docs("My API")`, serves `/openapi.json` and `/docs`. [OpenAPI]({{base}}/guide/openapi/).</Card>
+  <Card title="Tests without sockets">`app.inject` runs a request through the whole pipeline, in-process. [Testing]({{base}}/guide/testing/).</Card>
+  <Card title="Agent-ready">The template ships a [guide for coding agents]({{base}}/project/ai-agents/), and the docs are served as [llms.txt]({{base}}/llms.txt).</Card>
+</CardGrid>
+
+## Benchmarks
+
+JSON requests per second on one core. Higher is better.
+
+{{bars}}
+
+That is 2.4× Express. Blust and Axum overlap between runs. Loopback, two trivial routes, Apple M4 Max: [method, memory and latency]({{base}}/project/benchmarks/).
+
+## Start yours
+
+You need [Blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25). The template comes with helmet, cors and tests.
 
 ```sh
 git clone --depth 1 https://github.com/amragaey/blust && cp -r blust/template my-app
@@ -35,33 +135,13 @@ cd my-app
 blood pkg lock && blood test && blood run
 ```
 
-<CardGrid>
-  <Card title="Tiny core">About 530 lines. Routing, middleware, routers, JSON and OpenAPI. Everything else is a [cell]({{base}}/cells/overview/) you add when you need it.</Card>
-  <Card title="Measured">227k JSON requests a second on one core, 2.4× Express, about level with Axum. [Method and limits]({{base}}/project/benchmarks/).</Card>
-  <Card title="Agent-ready">The template ships a [guide for coding agents]({{base}}/project/ai-agents/), and the docs are served as llms.txt.</Card>
-  <Card title="Testable">`app.inject` runs a request without a socket. [Testing]({{base}}/guide/testing/).</Card>
-</CardGrid>
-
-## Benchmarks
-
-<img class="chart light:sl-hidden" alt="JSON requests per second: Blust 227k, Axum 220k, Fastify 153k, Gin 144k, Hono 140k, Express 95k, FastAPI 15k" src="{{base}}/assets/throughput-json-dark.svg" />
-<img class="chart dark:sl-hidden" alt="JSON requests per second: Blust 227k, Axum 220k, Fastify 153k, Gin 144k, Hono 140k, Express 95k, FastAPI 15k" src="{{base}}/assets/throughput-json-light.svg" />
-
-One core per server, loopback, Apple M4 Max. Blust and Axum overlap between runs.
-
-## Cells
-
-<CardGrid>
-  <LinkCard title="cors" href="{{base}}/cells/cors/" description="Cross-origin requests" />
-  <LinkCard title="helmet" href="{{base}}/cells/helmet/" description="Security headers" />
-  <LinkCard title="auth" href="{{base}}/cells/auth/" description="Bearer, API key, basic" />
-  <LinkCard title="jwt" href="{{base}}/cells/jwt/" description="HS256 tokens" />
-  <LinkCard title="ratelimit" href="{{base}}/cells/ratelimit/" description="Token bucket" />
-  <LinkCard title="compress" href="{{base}}/cells/compress/" description="Gzip responses" />
-  <LinkCard title="files" href="{{base}}/cells/files/" description="Assets with ETags" />
-  <LinkCard title="form" href="{{base}}/cells/form/" description="Form fields" />
-</CardGrid>
-
 :::caution[Pre-alpha]
 Blust and Blood are both young. Read the [known limits]({{base}}/production/limitations/) before you build on them.
 :::
+
+<CardGrid>
+  <LinkCard title="Your first app" href="{{base}}/start/first-app/" description="State, handlers and routes" />
+  <LinkCard title="API reference" href="{{base}}/reference/app/" description="Every public call" />
+</CardGrid>
+
+<LandingMotion />
