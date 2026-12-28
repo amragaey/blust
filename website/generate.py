@@ -20,6 +20,7 @@ PAGES = {
     "docs/limitations.md": "production/limitations", "template/AGENTS.md": "project/ai-agents",
     "CONTRIBUTING.md": "project/contributing", "SECURITY.md": "production/security",
     "examples/shell": "examples/shell", "examples/server": "examples/server",
+    **{f"cells/{p.name}": f"cells/{p.name}" for p in (ROOT / "cells").iterdir()},
 }
 
 
@@ -45,12 +46,14 @@ def relink(text, source):
         text)
 
 
-def page(slug, title, body, description="", order=None):
+def page(slug, title, body, description="", order=None, label=""):
     head = ["---", f'title: "{title}"']
     if description:
         head.append(f'description: "{description}"')
     if order is not None:
         head += ["sidebar:", f"  order: {order}"]
+        if label:
+            head.append(f"  label: {label}")
     path = OUT / f"{slug}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(head + ["---", "", body.strip(), ""]))
@@ -87,6 +90,16 @@ def region(path, name):
 
 def code(path, lang="blood"):
     return f'```{lang} title="{path}"\n{read(path).rstrip()}\n```'
+
+
+def bars():
+    """The README's JSON results as an HTML list, readable at any width."""
+    rows = re.findall(r"^\| \**(\w+)\** \| \w+ \|[^|]*\| \**([\d,]+)\** \|", section("README.md", "Benchmarks"), re.M)
+    assert len(rows) == 7, rows
+    rows = [(name, int(value.replace(",", ""))) for name, value in rows]
+    top = max(value for _, value in rows)
+    return '<ul class="bars">\n' + "\n".join(
+        f'<li>{name}<span><i style="--v:{value / top:.3f}"></i>{value / 1000:.0f}k</span></li>' for name, value in rows) + "\n</ul>"
 
 
 # ---------------------------------------------------------------- API reference
@@ -154,6 +167,7 @@ for source in sorted((WEB / "pages").rglob("*.md*")):
     text = re.sub(r"\{\{region:([a-z]+)\}\}", lambda m: region("examples/guide/main.blood", m[1]), text)
     text = re.sub(r"\{\{test:([a-z]+)\}\}", lambda m: region("examples/guide/guide_tests.blood", m[1]), text)
     text = re.sub(r"\{\{section:([^#}]+)#([^}]+)\}\}", lambda m: section(m[1], m[2]), text)
+    text = re.sub(r"\{\{file:([^}]+)\}\}", lambda m: code(m[1]), text).replace("{{bars}}", bars())
     target = OUT / source.relative_to(WEB / "pages")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text)
@@ -161,7 +175,7 @@ for source in sorted((WEB / "pages").rglob("*.md*")):
     written.append((str(target.relative_to(OUT).with_suffix("")), title, text.split("---", 2)[2].strip()))
 
 # Cells: one page each, from the package's own comments and public items.
-page("cells/overview", "Cells", whole("docs/cells.md"), "Optional packages you plug into the core.", 0)
+page("cells/overview", "Cells", whole("docs/cells.md"), "Optional packages you plug into the core.", 0, "Overview")
 for folder in sorted((ROOT / "cells").iterdir()):
     if not (folder / "package.blood").exists():
         continue
@@ -217,7 +231,8 @@ assets.mkdir(parents=True, exist_ok=True)
 for svg in (ROOT / "docs/assets").glob("*.svg"):
     shutil.copy(svg, public / "assets" / svg.name)
     if svg.name.startswith("logo-"):
-        shutil.copy(svg, assets / svg.name)
+        # The header logo is on every page: its lines settle instead of moving while you read.
+        (assets / svg.name).write_text(svg.read_text().replace("linear infinite", "linear 3"))
 
 pages = [(s, t, b) for s, t, b in written if s != "index"]
 (public / "llms.txt").write_text(

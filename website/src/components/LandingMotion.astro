@@ -1,0 +1,68 @@
+---
+// Plays the two landing page animations. The page is complete without this script: it hides
+// the finished state only once it is able to bring it back.
+---
+<script is:inline>
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.documentElement.classList.add('has-js');
+  const whenSeen = (element, run) => {
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) { seen.disconnect(); run(); }
+    }, { rootMargin: '0px 0px -10% 0px' });
+    seen.observe(element);
+  };
+
+  // Write, build, call: lines appear one after the other.
+  const demo = document.querySelector('.demo');
+  let at = 0.1;
+  for (const line of demo.querySelectorAll('.demo-code .ec-line, .demo-run .ec-line')) {
+    if (line.matches('.demo-run .ec-line:first-child')) at += 0.3;
+    line.style.setProperty('--at', `${at}s`);
+    at += line.closest('.demo-run') ? 0.5 : 0.14;
+  }
+  const play = () => {
+    demo.classList.remove('armed', 'play');
+    void demo.offsetWidth; // restarts the CSS animation
+    if (!still.matches) demo.classList.add('play');
+  };
+  document.getElementById('replay').addEventListener('click', play);
+  if (still.matches) document.getElementById('replay').style.visibility = 'hidden';
+
+  // Cells: each button plugs one in or out, and its line of code follows.
+  const cells = document.getElementById('cell-demo');
+  const buttons = [...cells.querySelectorAll('.cells-ring button')];
+  const lines = [...cells.querySelectorAll('.ec-line')];
+  const all = document.getElementById('plug-all');
+  let timers = [];
+  const set = (button, on) => {
+    button.setAttribute('aria-pressed', on);
+    const i = lines.findIndex((line) => line.textContent.includes(`blust.${button.textContent}.`));
+    // The form cell is used inside a handler: its blank line and comment go with it.
+    for (const line of button.textContent === 'form' ? lines.slice(i - 2) : [lines[i]]) line.classList.toggle('out', !on);
+    all.textContent = buttons.some((b) => b.getAttribute('aria-pressed') === 'true') ? 'Unplug all' : 'Plug all in';
+  };
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
+  const plugAll = () => buttons.forEach((button, i) => {
+    if (still.matches) set(button, true);
+    else timers.push(setTimeout(() => set(button, true), 150 + i * 330));
+  });
+  for (const button of buttons) {
+    button.disabled = false;
+    button.addEventListener('click', () => { stop(); set(button, button.getAttribute('aria-pressed') !== 'true'); });
+  }
+  all.addEventListener('click', () => {
+    const unplug = all.textContent === 'Unplug all';
+    stop();
+    if (unplug) buttons.forEach((button) => set(button, false));
+    else plugAll();
+  });
+
+  if (!still.matches) {
+    demo.classList.add('armed');
+    whenSeen(demo, play);
+    buttons.forEach((button) => set(button, false));
+    whenSeen(cells, plugAll);
+  }
+})();
+</script>

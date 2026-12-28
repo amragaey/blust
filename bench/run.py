@@ -2,15 +2,19 @@
 """Loopback comparison: same two routes, one core per server, keep-alive, logging off.
 
 usage: python3 -I bench/run.py [rounds] [requests] [connections]
+       python3 -I bench/run.py --startup    # re-time startup only, keeping the other results
 The report tables list frameworks; plain HTTP libraries are still recorded in runs.tsv.
 Build the servers first with `sh bench/build.sh`. Writes bench/results/{runs.tsv,RESULTS.md}.
 """
-import json, os, platform, statistics as st, subprocess, sys, time, urllib.request
+import json, os, platform, random, socket, statistics as st, subprocess, sys, time, urllib.request
 
 B = os.path.dirname(os.path.abspath(__file__))
-ROUNDS = int(sys.argv[1]) if len(sys.argv) > 1 else 5
-N = int(sys.argv[2]) if len(sys.argv) > 2 else 200_000
-CONNS = int(sys.argv[3]) if len(sys.argv) > 3 else 64
+STARTUP_ONLY = "--startup" in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != "--startup"]
+ROUNDS = int(ARGS[0]) if ARGS else 5
+N = int(ARGS[1]) if len(ARGS) > 1 else 200_000
+CONNS = int(ARGS[2]) if len(ARGS) > 2 else 64
+STARTS = 50  # launches per server for the startup median
 BIN, NODE = f"{B}/.deps/bin", f"{B}/node"
 URL = "http://127.0.0.1:18090"
 
@@ -50,23 +54,73 @@ def up():
     except OSError:
         return False
 
+def first_response(cmd, env, cwd):
+    """Milliseconds from starting the process to its first 200, retrying every 0.2 ms."""
+    t0 = time.perf_counter()
+    p = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        while True:
+            try:
+                with socket.create_connection(("127.0.0.1", 18090), 1) as c:
+                    c.sendall(b"GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+                    if c.recv(64).startswith(b"HTTP/1.1 200"):
+                        return (time.perf_counter() - t0) * 1000
+            except OSError:
+                pass
+            if p.poll() is not None or time.perf_counter() - t0 > 20:
+                sys.exit(f"{cmd[0]} did not start")
+            time.sleep(0.0002)
+    finally:
+        p.kill()
+        p.wait()
+
+def startup_medians():
+    """Median of STARTS launches each, after three unmeasured ones to warm the file cache."""
+    samples = {s[0]: [] for s in SERVERS}
+    for i in range(STARTS + 3):
+        # Shuffled, not rotated: rotation would always put the same server after the heaviest one.
+        for name, _, cmd, env, cwd, _ in random.sample(SERVERS, len(SERVERS)):
+            ms = first_response(cmd, env, cwd)
+            if i >= 3:
+                samples[name].append(ms)
+    return {name: st.median(v) for name, v in samples.items()}
+
+def startup_table(medians):
+    lines = ["## Startup (process start to first response)", "",
+             f"Median of {STARTS} warm starts, retrying every 0.2 ms.", "", "| Server | ms (median) |", "| --- | ---: |"]
+    return lines + [f"| {name} | {medians[name]:.1f} |" for name, *_ in FRAMEWORKS]
+
 if up():
     sys.exit("port 18090 is already in use")
+
+startups = startup_medians()
+if STARTUP_ONLY:
+    tsv, report = f"{B}/results/runs.tsv", f"{B}/results/RESULTS.md"
+    lines = open(tsv).read().splitlines()
+    head = lines[0].split("\t")
+    for i in range(1, len(lines)):
+        cells = lines[i].split("\t")
+        cells[head.index("startup_ms")] = str(startups[cells[head.index("server")]])
+        lines[i] = "\t".join(cells)
+    open(tsv, "w").write("\n".join(lines) + "\n")
+    kept = open(report).read().split("## Startup")[0]
+    open(report, "w").write(kept + "\n".join(startup_table(startups)) + "\n")
+    print("\n".join(startup_table(startups)))
+    sys.exit(0)
 subprocess.run(["clang", "-O2", "-o", f"{BIN}/load", f"{B}/load.c", "-lpthread"], check=True)
 
 rows = []
 for rnd in range(ROUNDS):
     k = rnd * 3 % len(SERVERS)  # rotate so no server always runs first
     for name, lang, cmd, env, cwd, n in SERVERS[k:] + SERVERS[:k]:
-        t0 = time.time()
         p = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **env},
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
+            t0 = time.time()
             while not up():
                 if p.poll() is not None or time.time() - t0 > 20:
                     sys.exit(f"{name} did not start")
                 time.sleep(0.005)
-            startup = (time.time() - t0) * 1000
             for route, path, want in ROUTES:
                 got = get(path)
                 if got.replace(b" ", b"") != want.replace(b" ", b""):
@@ -79,7 +133,7 @@ for rnd in range(ROUNDS):
                 rss = int(subprocess.check_output(["ps", "-o", "rss=", "-p", str(p.pid)]))
                 rows.append(dict(server=name, lang=lang, route=route, round=rnd + 1, rps=float(out[0]),
                                  p50=float(out[1]), p99=float(out[3]), failed=int(out[4]), non2xx=int(out[5]),
-                                 load_cores=float(out[6]), server_cores=round(cores, 2), rss_mib=rss / 1024, startup_ms=startup))
+                                 load_cores=float(out[6]), server_cores=round(cores, 2), rss_mib=rss / 1024, startup_ms=startups[name]))
         finally:
             p.terminate()
             p.wait(timeout=10)
@@ -108,8 +162,6 @@ for route, path, _ in ROUTES:
                       f"{m('p50'):.2f} | {m('p99'):.2f} | {m('server_cores'):.2f} | {m('rss_mib'):.1f} | "
                       f"{sum(x['failed'] + x['non2xx'] for x in r)} |"))
     md += [line for _, line in sorted(table, reverse=True)] + [""]
-md += ["## Startup (process start to first response)", "", "| Server | ms (median) |", "| --- | ---: |"]
-for name, *_ in FRAMEWORKS:
-    md.append(f"| {name} | {st.median(x['startup_ms'] for x in rows if x['server'] == name):.0f} |")
+md += startup_table(startups)
 open(f"{B}/results/RESULTS.md", "w").write("\n".join(md) + "\n")
 print("\n".join(md))

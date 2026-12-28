@@ -4,9 +4,9 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 
 | Kind | Purpose | Plugs into | Cells |
 |---|---|---|---|
-| Middleware | Request and response processing | `app.use`, `app.after` | cors, helmet, auth, jwt, compress, ratelimit |
-| Codecs | Serialization and parsing | functions you call in a handler | form |
-| Plugins | Extra capabilities | routes or middleware | files |
+| Middleware | Request and response processing | `app.use`, `app.after` | [cors](../cells/cors), [helmet](../cells/helmet), [auth](../cells/auth), [jwt](../cells/jwt), [compress](../cells/compress), [ratelimit](../cells/ratelimit) |
+| Codecs | Serialization and parsing | functions you call in a handler | [form](../cells/form) |
+| Plugins | Extra capabilities | routes or middleware | [files](../cells/files) |
 | Connectors | External services and databases | your own layer around `app.respond` | [example](../examples/shell) |
 
 ## Add one

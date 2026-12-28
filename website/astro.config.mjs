@@ -20,7 +20,8 @@ export default defineConfig({
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/amragaey/blust' }],
       customCss: ['@fontsource/space-grotesk/500.css', '@fontsource/space-grotesk/700.css', './src/styles/custom.css'],
-      expressiveCode: { shiki: { langs: [blood] } },
+      // Long lines wrap, so no signature or dependency line is cut off at the edge.
+      expressiveCode: { shiki: { langs: [blood] }, defaultProps: { wrap: true, hangingIndent: 2 } },
       head: [
         { tag: 'meta', attrs: { property: 'og:image', content: `${site}${base}/og.png` } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
