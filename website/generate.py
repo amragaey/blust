@@ -13,6 +13,7 @@ ROOT = WEB.parent
 OUT = WEB / "src/content/docs"
 BASE = os.environ.get("SITE_BASE", "").rstrip("/")
 REPO = "https://github.com/amragaey/blust"
+SITE = os.environ.get("SITE_URL", "https://blust.dev")
 # Links between repository files that have a page of their own.
 PAGES = {
     "docs/cells.md": "cells/overview", "docs/production.md": "production/deploy",
@@ -221,6 +222,6 @@ for svg in (ROOT / "docs/assets").glob("*.svg"):
 pages = [(s, t, b) for s, t, b in written if s != "index"]
 (public / "llms.txt").write_text(
     "# Blust\n\n> A tiny Express-style web framework for the Blood language. Pre-alpha.\n\n## Docs\n\n"
-    + "".join(f"- [{t}](https://blust.dev{BASE}/{s}/)\n" for s, t, _ in pages))
+    + "".join(f"- [{t}]({SITE}{BASE}/{s}/)\n" for s, t, _ in pages))
 (public / "llms-full.txt").write_text("\n\n".join(f"# {t}\n\n{b}" for _, t, b in pages) + "\n")
 print(f"{len(written)} pages")
