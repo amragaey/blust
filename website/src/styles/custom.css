@@ -154,3 +154,14 @@ html:not(.has-js) .needs-js { visibility: hidden; }
 .bars i { flex: none; width: calc((100% - 4.5rem) * var(--v)); height: 1.4rem; border-radius: 0 4px 4px 0; background: var(--sl-color-gray-4); }
 .bars li:first-child { font-weight: 700; color: var(--sl-color-white); }
 .bars li:first-child i { background: var(--sl-color-accent); }
+
+/* Starlight hides the header's right side on phones; keep Star and Fork there, as icons. */
+@media (max-width: 49.99rem) {
+  header.header .right-group { display: flex !important; gap: 0.375rem; }
+  header.header .right-group starlight-theme-select,
+  header.header .right-group starlight-lang-select { display: none; }
+  header.header .gh span { display: none; }
+  header.header .gh { padding: 0.4rem; }
+  header.header .social-icons::after { display: none; }
+  [data-has-sidebar] header.header .right-group { margin-inline-end: 0.25rem; }
+}
