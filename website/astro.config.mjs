@@ -19,6 +19,7 @@ export default defineConfig({
       logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg', replacesTitle: true },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/amragaey/blust' }],
+      components: { SocialIcons: './src/components/SocialIcons.astro' },
       customCss: ['@fontsource/space-grotesk/500.css', '@fontsource/space-grotesk/700.css', './src/styles/custom.css'],
       // Long lines wrap, so no signature or dependency line is cut off at the edge.
       expressiveCode: { shiki: { langs: [blood] }, defaultProps: { wrap: true, hangingIndent: 2 } },
