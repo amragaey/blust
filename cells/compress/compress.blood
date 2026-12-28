@@ -4,6 +4,7 @@ namespace blust.compress
 /// Below this, compression costs more than it saves.
 const MIN_BYTES: u64 = 1024
 
+/// Gzips text responses of 1 KiB or more for clients that accept it.
 pub fn gzip<S: ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
     let accepts: str = req.header("accept-encoding") ?? ""
     let kind = res.content_type()

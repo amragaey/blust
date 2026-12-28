@@ -5,6 +5,7 @@ pub fn App.head<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Reques
     app.on(.Head, path, handler)
 }
 
+/// Registers an OPTIONS handler.
 pub fn App.options<S: ?Discard>(mut app: App<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     app.on(.Options, path, handler)
 }

@@ -1,0 +1,11 @@
+Package {
+    name: "guide"
+    entry: "guide.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust.helmet", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust.compress", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust.auth", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

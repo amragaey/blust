@@ -1,0 +1,156 @@
+/// Every code sample on the documentation site's guide pages. CI compiles and tests it,
+/// and `website/generate.py` copies the marked regions into the pages.
+namespace guide
+
+// region: state
+@derive(std.Json)
+struct User { id: u64, name: str }
+
+@derive(std.Json)
+struct NewUser { name: str }
+
+/// Handlers receive the state. Anything that changes goes in a mutex.
+struct Site { users: std.sync.Mutex<Vec<User>> }
+
+fn Site.close(move site: Site) {
+    let Site { users } = move site
+    let _ = users.into_inner()
+}
+// endregion
+
+// region: routing
+fn home(req: http.Request, mut res: blust.Res, site: Site) {
+    res.send("hello")
+}
+
+fn show_user(req: http.Request, mut res: blust.Res, site: Site) {
+    let id = std.num.parse_u64(blust.param(req, "id")) ?? 0u64
+    let found = site.users.with { all => all.find({ u => u.id == id }) }
+    if found is .Some(user) {
+        res.json(user)
+    } else {
+        res.status(404u16)
+        res.send("no such user")
+    }
+}
+// endregion
+
+// region: request
+fn search(req: http.Request, mut res: blust.Res, site: Site) {
+    let term = blust.query(req, "q")          // /search?q=ada
+    let path = blust.path(req)                // "/search"
+    let agent = req.header("user-agent") ?? ""
+    res.send("${path} ${term} ${agent}")
+}
+
+fn create_user(req: http.Request, mut res: blust.Res, site: Site) {
+    // `.None` unless the request is `application/json` and decodes.
+    let input: Option<NewUser> = blust.body<NewUser>(req)
+    if input is .Some(new) {
+        let made = site.users.with { mut all =>
+            let user = User { id: all.len() + 1u64, name: new.name.clone() }
+            all.push(user.clone())
+            user
+        }
+        res.status(201u16)
+        res.json(made)
+    } else {
+        res.status(400u16)
+        res.send("expected a JSON body with a name")
+    }
+}
+// endregion
+
+// region: response
+fn page(req: http.Request, mut res: blust.Res, site: Site) {
+    res.set("cache-control", "no-store")
+    res.append("set-cookie", "seen=1; HttpOnly; Secure; SameSite=Lax")
+    res.html("<h1>${html.escape_text(blust.query(req, "name"))}</h1>")
+}
+
+fn old_home(req: http.Request, mut res: blust.Res, site: Site) {
+    res.redirect("/")
+}
+// endregion
+
+// region: middleware
+/// Runs before the route. Without `res.next()` what it wrote is the response.
+fn require_user(req: http.Request, mut res: blust.Res, site: Site) {
+    let name = req.header("x-user") ?? ""
+    if name == "" && blust.path(req).starts_with("/me") {
+        res.status(401u16)
+        res.send("sign in first")
+    } else {
+        res.put("user", name)
+        res.next()
+    }
+}
+
+fn me(req: http.Request, mut res: blust.Res, site: Site) {
+    res.send(res.local("user"))
+}
+
+/// Runs after the response is written.
+fn stamp(req: http.Request, mut res: blust.Res, site: Site) {
+    res.set("x-served-by", "blust")
+}
+// endregion
+
+// region: errors
+fn lost(req: http.Request, mut res: blust.Res, site: Site) {
+    res.send("nothing at ${blust.path(req)}")
+}
+// endregion
+
+// region: app
+fn app() -> blust.App<Site> {
+    let app = blust.App.new(Site { users: std.sync.Mutex.new<Vec<User>>([]) })
+    app.use(require_user)
+    app.after(stamp)
+
+    app.get("/", home)
+    app.get("/users/:id", show_user)
+    app.post("/users", create_user)
+    app.get("/search", search)
+    app.get("/page", page)
+    app.get("/old", old_home)
+    app.get("/me", me)
+
+    app.not_found(lost)
+    app
+}
+// endregion
+
+// region: routers
+fn books() -> blust.Router<Site> {
+    let router: blust.Router<Site> = blust.Router.new()
+    router.get("/", home)          // answers at the prefix itself
+    router.get("/:id", show_user)
+    router
+}
+
+fn with_books() -> blust.App<Site> {
+    let app = app()
+    app.mount("/books", books())
+    app
+}
+// endregion
+
+// region: openapi
+fn documented() -> blust.App<Site> {
+    let app = with_books()
+    app.docs("Users API")          // serves /docs and /openapi.json
+    app.schema(.Post, "/users",
+        r#"{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}"#)
+    app
+}
+// endregion
+
+pub fn main() {
+    provide { std.sys.Host } {
+        let app = documented()
+        let served: Option<()> = try app.listen(3000u16)
+        app.close().close()
+        if served is .None { std.sys.Stdio.eprintln("could not listen") }
+    }
+}

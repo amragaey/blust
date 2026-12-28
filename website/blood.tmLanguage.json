@@ -1,0 +1,20 @@
+{
+  "name": "blood",
+  "scopeName": "source.blood",
+  "patterns": [
+    { "name": "comment.line.double-slash.blood", "match": "//.*$" },
+    { "name": "string.quoted.other.raw.blood", "begin": "r#\"", "end": "\"#" },
+    { "name": "string.quoted.double.blood", "begin": "\"", "end": "\"", "patterns": [
+      { "name": "constant.character.escape.blood", "match": "\\\\." },
+      { "name": "variable.other.interpolated.blood", "match": "\\$\\{[^}]*\\}" }
+    ] },
+    { "name": "string.quoted.single.blood", "match": "'(\\\\.|[^'\\\\])'" },
+    { "name": "entity.name.function.decorator.blood", "match": "@[a-z_]+" },
+    { "name": "keyword.control.blood", "match": "\\b(if|else|match|for|in|while|loop|return|break|continue|try|is|as|with|provide|needs|fails|assert|test)\\b" },
+    { "name": "storage.type.blood", "match": "\\b(fn|let|mut|struct|enum|trait|impl|namespace|pub|priv|move|view|from|const|use|effect|layer)\\b" },
+    { "name": "constant.language.blood", "match": "\\b(true|false|state|self|Self)\\b" },
+    { "name": "constant.numeric.blood", "match": "\\b\\d[\\d_]*(u8|u16|u32|u64|i8|i16|i32|i64|f32|f64)?\\b" },
+    { "name": "entity.name.type.blood", "match": "\\b([A-Z][A-Za-z0-9_]*|u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|bool|str)\\b" },
+    { "name": "entity.name.function.blood", "match": "\\b[a-z_][A-Za-z0-9_]*(?=\\s*(<[^<>()]*>)?\\()" }
+  ]
+}

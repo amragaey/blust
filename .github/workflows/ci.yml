@@ -45,10 +45,23 @@ jobs:
           curl -sSf --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ | grep -q 'Hello, World!'
           kill -INT "$pid"
 
-  # The one check `main` requires. It passes only if every platform above passed.
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Build the site and check its links
+        working-directory: website
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+        run: npm ci --ignore-scripts --no-fund --no-audit && npm run build
+
+  # The one check `main` requires. It passes only if every job above passed.
   test:
-    needs: build
+    needs: [build, site]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - run: test "${{ needs.build.result }}" = success
+      - run: test "${{ needs.build.result }}" = success && test "${{ needs.site.result }}" = success

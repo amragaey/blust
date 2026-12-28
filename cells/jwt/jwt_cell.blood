@@ -2,11 +2,13 @@
 /// then `app.use(blust.jwt.verify)`. Handlers read the subject with `res.local("sub")`.
 namespace blust.jwt
 
+/// Gives `verify` its secret.
 pub trait Keys {
     /// At least 32 bytes. Read it from the environment, not from source.
     fn secret(state: Self) -> str
 }
 
+/// Refuses requests without a valid token, and keeps its subject for handlers.
 pub fn verify<S: Keys + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
     let subject: Option<str> = try check(req.header("authorization") ?? "", state.secret(), res.now())
     if subject is .Some(sub) {

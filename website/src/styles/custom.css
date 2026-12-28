@@ -1,0 +1,14 @@
+:root {
+  --sl-color-accent-low: #ffe4e9;
+  --sl-color-accent: #e11d48;
+  --sl-color-accent-high: #88112c;
+  --sl-content-width: 48rem;
+}
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #43101d;
+  --sl-color-accent: #fb3b63;
+  --sl-color-accent-high: #ffc2cd;
+}
+h1, h2, h3, .site-title { font-family: 'Space Grotesk', var(--sl-font-system); letter-spacing: -0.01em; }
+.hero h1 { font-size: clamp(2.5rem, 7vw, 4.5rem); }
+.chart { width: 100%; height: auto; }

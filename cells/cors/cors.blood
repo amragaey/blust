@@ -2,6 +2,7 @@
 /// on your state and `app.use(blust.cors.guard)`.
 namespace blust.cors
 
+/// What `guard` allows.
 pub struct Options {
     /// Exact origins such as "https://example.com", or "*".
     pub origins: Vec<str>,
@@ -11,6 +12,7 @@ pub struct Options {
     pub max_age: u32 = 600,
 }
 
+/// Gives `guard` its options.
 pub trait Config {
     fn cors(state: Self) -> Options
 }

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+# written by generate.py
+src/content/docs/
+public/assets/
+public/llms.txt
+public/llms-full.txt
+src/assets/

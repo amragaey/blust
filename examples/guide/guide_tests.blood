@@ -1,0 +1,27 @@
+namespace guide
+
+// region: testing
+test "create a user, then read it back" {
+    let app = app()
+    let made = app.inject(http.TestReq.post("/users").body_json(r#"{"name":"Ada"}"#))
+    assert made.status == 201
+    assert blust.text(app.inject(http.TestReq.get("/users/1"))) == r#"{"id":1,"name":"Ada"}"#
+    assert app.inject(http.TestReq.get("/users/9")).status == 404
+    app.close().close()
+}
+// endregion
+
+test "the other guide samples behave as the pages say" {
+    let app = documented()
+    assert blust.text(app.inject(http.TestReq.get("/nope"))) == "nothing at /nope"
+    assert app.inject(http.TestReq.delete("/users")).status == 405
+    assert app.inject(http.TestReq.get("/me")).status == 401
+    assert blust.text(app.inject(http.TestReq.get("/me").header("x-user", "ada"))) == "ada"
+    assert app.inject(http.TestReq.get("/old")).status == 302
+    assert blust.text(app.inject(http.TestReq.get("/search?q=ada"))).starts_with("/search ada")
+    assert blust.text(app.inject(http.TestReq.get("/page?name=%3Cb%3E"))) == "<h1>&lt;b&gt;</h1>"
+    assert app.inject(http.TestReq.get("/openapi.json")).status == 200
+    assert app.inject(http.TestReq.get("/books/")).status != 500
+    assert app.inject(http.TestReq.get("/books")).status == 200
+    app.close().close()
+}

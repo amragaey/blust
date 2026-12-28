@@ -1,34 +1,42 @@
 /// Routes grouped on their own, then mounted under a prefix.
 namespace blust
 
+/// Routes grouped on their own, mounted with `app.mount`.
 pub struct Router<S> {
     priv routes: Vec<Route<S>>,
 }
 
+/// A router with no routes.
 pub fn Router.new<S: ?Discard>() -> Router<S> {
     Router { routes: [] }
 }
 
+/// Registers `handler` for `method`, relative to where the router is mounted.
 pub fn Router.on<S: ?Discard>(mut router: Router<S>, method: http.Method, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     router.routes.push(Route { method, pattern: braces(path), handler })
 }
 
+/// Registers a GET handler.
 pub fn Router.get<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     router.on(.Get, path, handler)
 }
 
+/// Registers a POST handler.
 pub fn Router.post<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     router.on(.Post, path, handler)
 }
 
+/// Registers a PUT handler.
 pub fn Router.put<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     router.on(.Put, path, handler)
 }
 
+/// Registers a PATCH handler.
 pub fn Router.patch<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     router.on(.Patch, path, handler)
 }
 
+/// Registers a DELETE handler.
 pub fn Router.delete<S: ?Discard>(mut router: Router<S>, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
     router.on(.Delete, path, handler)
 }

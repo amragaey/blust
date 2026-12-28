@@ -1,0 +1,67 @@
+---
+title: Blust
+description: A tiny Express-style web framework for Blood.
+template: splash
+hero:
+  title: Routes go brrr.
+  tagline: Blust is a tiny Express-style web framework for Blood. Small core, optional cells, ready for your AI agent.
+  actions:
+    - text: Get started
+      link: {{base}}/start/install/
+      variant: primary
+    - text: GitHub
+      link: https://github.com/amragaey/blust
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Looks like Express. Runs as a native binary.
+
+{{region:routing}}
+
+```sh
+curl localhost:3000/
+# hello
+```
+
+## Three commands
+
+Needs [Blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25).
+
+```sh
+git clone --depth 1 https://github.com/amragaey/blust && cp -r blust/template my-app
+cd my-app
+blood pkg lock && blood test && blood run
+```
+
+<CardGrid>
+  <Card title="Tiny core">About 530 lines. Routing, middleware, routers, JSON and OpenAPI. Everything else is a [cell]({{base}}/cells/overview/) you add when you need it.</Card>
+  <Card title="Measured">227k JSON requests a second on one core, 2.4× Express, about level with Axum. [Method and limits]({{base}}/project/benchmarks/).</Card>
+  <Card title="Agent-ready">The template ships a [guide for coding agents]({{base}}/project/ai-agents/), and the docs are served as llms.txt.</Card>
+  <Card title="Testable">`app.inject` runs a request without a socket. [Testing]({{base}}/guide/testing/).</Card>
+</CardGrid>
+
+## Benchmarks
+
+<img class="chart light:sl-hidden" alt="JSON requests per second: Blust 227k, Axum 220k, Fastify 153k, Gin 144k, Hono 140k, Express 95k, FastAPI 15k" src="{{base}}/assets/throughput-json-dark.svg" />
+<img class="chart dark:sl-hidden" alt="JSON requests per second: Blust 227k, Axum 220k, Fastify 153k, Gin 144k, Hono 140k, Express 95k, FastAPI 15k" src="{{base}}/assets/throughput-json-light.svg" />
+
+One core per server, loopback, Apple M4 Max. Blust and Axum overlap between runs.
+
+## Cells
+
+<CardGrid>
+  <LinkCard title="cors" href="{{base}}/cells/cors/" description="Cross-origin requests" />
+  <LinkCard title="helmet" href="{{base}}/cells/helmet/" description="Security headers" />
+  <LinkCard title="auth" href="{{base}}/cells/auth/" description="Bearer, API key, basic" />
+  <LinkCard title="jwt" href="{{base}}/cells/jwt/" description="HS256 tokens" />
+  <LinkCard title="ratelimit" href="{{base}}/cells/ratelimit/" description="Token bucket" />
+  <LinkCard title="compress" href="{{base}}/cells/compress/" description="Gzip responses" />
+  <LinkCard title="files" href="{{base}}/cells/files/" description="Assets with ETags" />
+  <LinkCard title="form" href="{{base}}/cells/form/" description="Form fields" />
+</CardGrid>
+
+:::caution[Pre-alpha]
+Blust and Blood are both young. Read the [known limits]({{base}}/production/limitations/) before you build on them.
+:::

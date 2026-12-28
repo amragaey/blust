@@ -2,12 +2,14 @@
 /// Implement `Source`, then `app.use(blust.files.serve)`.
 namespace blust.files
 
+/// Gives `serve` its files.
 pub trait Source {
     /// The content at a relative path such as "css/site.css", or `.None`.
     /// Only the names you return exist, so there is nothing to traverse.
     fn file(state: Self, path: str) -> Option<str>
 }
 
+/// Answers GET and HEAD for names the state holds, and passes other requests on.
 pub fn serve<S: Source + ?Discard>(req: http.Request, mut res: blust.Res, state: S) {
     let path = blust.path(req)
     let name = if path == "/" { "index.html" } else { path[1..path.len()].clone() }
