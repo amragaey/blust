@@ -1,0 +1,101 @@
+/// A notes screen whose notes live in the Blust API in examples/notes.
+namespace app
+
+/// The API. The browser preview runs on the same machine as the server.
+const API: str = "http://127.0.0.1:3000/notes"
+
+@derive(Eq, std.Json)
+pub struct Note { id: u64 = 0, text: str = "" }
+
+@derive(std.Json)
+struct NewNote { text: str }
+
+@derive(Eq, std.Json)
+pub struct State {
+    notes: Vec<Note> = [],
+    draft: str = "",
+    loading: bool = true,
+    sending: bool = false,
+    problem: str = "",
+}
+
+@derive(Eq)
+pub enum Msg {
+    Draft(str),
+    Add,
+    Reload,
+    Loaded(bool, str),
+    Added(bool, str),
+}
+
+pub fn on(mut s: State, move msg: Msg, mut cmds: native.Cmds<Msg>) {
+    match move msg {
+        .Draft(text) => { s.draft = text }
+        .Add => {
+            if s.draft != "" && !s.sending {
+                s.sending = true
+                s.problem = ""
+            }
+        }
+        .Reload => {
+            s.loading = true
+            s.problem = ""
+        }
+        .Loaded(ok, body) => {
+            s.loading = false
+            if ok {
+                s.notes = std.json.decode<Vec<Note>>(body) catch { _ => [] }
+            } else {
+                s.problem = "Could not load the notes. Is the API running?"
+            }
+        }
+        .Added(ok, body) => {
+            s.sending = false
+            if ok {
+                let made = std.json.decode<Note>(body) catch { _ => return }
+                s.notes.push(made)
+                s.draft = ""
+                cmds.haptic(.Success)
+            } else {
+                s.problem = "Could not save the note."
+            }
+        }
+    }
+}
+
+const BLOOD: native.Color = native.rgb(0xC4122F)
+
+const FIELD: native.Style = native.Style { height: 52.0, padding_x: 14.0, radius: 12.0, font_size: 17.0 }
+const BUTTON: native.Style = native.Style { padding_y: 15.0, radius: 12.0, background: BLOOD, color: native.WHITE, font_size: 17.0, weight: .Semibold }
+
+pub fn draw(s: State, mut v: native.View<Msg>) {
+    let ink = if v.env.dark { native.rgb(0xF7F1F1) } else { native.rgb(0x16090C) }
+    let paper = if v.env.dark { native.rgb(0x100B0C) } else { native.rgb(0xF3F4F6) }
+    let card = if v.env.dark { native.rgb(0x221A1C) } else { native.WHITE }
+    let top = v.env.top + 16.0
+    let bottom = v.env.bottom + 16.0
+
+    // Requests are declared, like views: each runs once, when it first appears.
+    if s.loading {
+        v.fetch("load", native.Request { url: API }) { move r => .Loaded(r.ok, r.body.clone()) }
+    }
+    if s.sending {
+        let body = std.json.encode(NewNote { text: s.draft.clone() })
+        v.fetch("add", native.Request { url: API, method: "POST", headers: [("Content-Type", "application/json")], body }) { move r => .Added(r.ok, r.body.clone()) }
+    }
+
+    v.col("page", native.Style { flex: 1.0, background: paper, padding_top: top, padding_bottom: bottom, padding_x: 20.0, gap: 10.0 }) { v =>
+        v.text("title", "Notes", native.Style { color: ink, font_size: 34.0, weight: .Bold })
+        if s.problem != "" {
+            v.text("problem", s.problem.clone(), native.Style { color: BLOOD, font_size: 15.0 })
+        }
+        v.scroll("notes", native.Style { flex: 1.0, gap: 8.0 }) { v =>
+            for note in s.notes {
+                v.text("note-${note.id}", note.text.clone(), native.Style { color: ink, background: card, padding: 14.0, radius: 12.0, font_size: 17.0 })
+            }
+        }
+        v.field("draft", s.draft.clone(), native.Field { placeholder: "Write a note", return_key: .Done }, native.Style { color: ink, background: card, ..FIELD }) { move t => .Draft(move t) }
+        v.button("add", if s.sending { "Saving..." } else { "Add note" }, .Add, BUTTON)
+        v.button("reload", "Reload", .Reload, native.Style { padding_y: 8.0, color: ink, font_size: 15.0 })
+    }
+}

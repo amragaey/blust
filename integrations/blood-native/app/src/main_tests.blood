@@ -1,0 +1,23 @@
+namespace app
+
+test "notes from the API are shown" {
+    let t = native.Test.open<State, Msg>(State {}, draw, on)
+    assert t.called("http", "fetch").contains("127.0.0.1:3000/notes")
+    t.reply("http", 200, r#"[{"id":1,"text":"from the server"}]"#)
+    assert t.text("page/notes/note-1") == "from the server"
+}
+
+test "a failed load says so" {
+    let t = native.Test.open<State, Msg>(State {}, draw, on)
+    t.reply("http", 500, "down")
+    assert t.text("page/problem").contains("Is the API running?")
+}
+
+test "a new note is sent and appears" {
+    let t = native.Test.open<State, Msg>(State { loading: false, draft: "milk" }, draw, on)
+    t.tap("page/add")
+    assert t.called("http", "fetch").contains("\"method\":\"POST\"")
+    t.reply("http", 201, r#"{"id":7,"text":"milk"}"#)
+    assert t.text("page/notes/note-7") == "milk"
+    assert t.app.state.draft == "" && !t.app.state.sending
+}

@@ -1,0 +1,77 @@
+/// The backend of the Blood Native notes app in integrations/blood-native.
+namespace notes
+
+@derive(std.Json)
+struct Note { id: u64, text: str }
+
+@derive(std.Json)
+struct NewNote { text: str }
+
+/// Every handler receives the state. Shared, changing data goes in a mutex.
+struct State { notes: std.sync.Mutex<Vec<Note>> }
+
+fn State.close(move state: State) {
+    let State { notes } = move state
+    let _ = notes.into_inner()
+}
+
+/// Only the Blood Native browser preview may call this API from a web page.
+impl blust.cors.Config for State {
+    fn cors(state: Self) -> blust.cors.Options {
+        blust.cors.Options { origins: ["http://localhost:4800", "http://127.0.0.1:4800"] }
+    }
+}
+
+fn list_notes(req: http.Request, mut res: blust.Res, state: State) {
+    let notes = state.notes.with { all => all.clone() }
+    res.json(notes)
+}
+
+fn show_note(req: http.Request, mut res: blust.Res, state: State) {
+    let id = std.num.parse_u64(blust.param(req, "id")) ?? 0u64
+    let found = state.notes.with { all => all.find({ n => n.id == id }) }
+    if found is .Some(note) {
+        res.json(note)
+    } else {
+        res.status(404u16)
+        res.send("no such note")
+    }
+}
+
+fn create_note(req: http.Request, mut res: blust.Res, state: State) {
+    let input: Option<NewNote> = blust.body<NewNote>(req)
+    if input is .Some(new) {
+        let made = state.notes.with { mut all =>
+            let note = Note { id: all.len() + 1u64, text: new.text.clone() }
+            all.push(note.clone())
+            note
+        }
+        res.status(201u16)
+        res.json(made)
+    } else {
+        res.status(400u16)
+        res.send("expected a JSON body with text")
+    }
+}
+
+fn site() -> blust.App<State> {
+    let app = blust.App.new(State { notes: std.sync.Mutex.new<Vec<Note>>([]) })
+    app.use(blust.helmet.secure)
+    app.use(blust.cors.guard)
+    app.get("/notes", list_notes)
+    app.get("/notes/:id", show_note)
+    app.post("/notes", create_note)
+    app.docs("Notes API")
+    app
+}
+
+pub fn main() {
+    provide { std.sys.Host } {
+        let port = std.num.parse_u16(std.sys.Env.var_non_empty("PORT") ?? "3000") ?? 3000u16
+        std.sys.Stdio.eprintln("listening on port ${port}")
+        let app = site()
+        let served: Option<()> = try app.listen(port)
+        app.close().close()
+        if served is .None { std.sys.Stdio.eprintln("could not listen") }
+    }
+}
