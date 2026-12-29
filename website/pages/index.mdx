@@ -45,6 +45,7 @@ export const cells = [
   ['form', 'Form fields'],
   ['session', 'Signed-cookie sessions'],
   ['tls', 'HTTPS'],
+  ['sse', 'Server-sent events'],
 ];
 
 ## Write&nbsp;it. Build&nbsp;it. Call&nbsp;it.
@@ -100,6 +101,7 @@ app.use(blust.jwt.verify)
 app.use(blust.files.serve)
 app.after(blust.compress.gzip)
 blust.tls.listen(8443u16, server)? // in main
+blust.sse.listen(3000u16)? // or this one
 
 // and in a handler:
 let name = blust.form.field(req, "name")

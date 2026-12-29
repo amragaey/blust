@@ -1,0 +1,9 @@
+Package {
+    name: "events"
+    entry: "events.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust.sse", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

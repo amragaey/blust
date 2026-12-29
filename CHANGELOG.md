@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+- `blust.sse`: server-sent events. Handlers subscribe and publish.
+
 ## 0.4.0 (2026-12-29)
 
 - `blust.tls`: HTTPS (TLS 1.3, HTTP/1.1) around any `http.App` layer.
