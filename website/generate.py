@@ -17,7 +17,7 @@ SITE = os.environ.get("SITE_URL", "https://blust.dev")
 # Links between repository files that have a page of their own.
 PAGES = {
     "docs/cells.md": "cells/overview", "docs/writing-cells.md": "cells/write-a-cell", "docs/production.md": "production/deploy",
-    "docs/limitations.md": "production/limitations", "template/AGENTS.md": "project/ai-agents",
+    "docs/limitations.md": "production/limitations", "template/AGENTS.md": "project/ai-agents", "docs/compare.md": "project/compare", "docs/faq.md": "project/faq",
     "CONTRIBUTING.md": "project/contributing", "SECURITY.md": "production/security",
     "examples/shell": "examples/shell", "examples/server": "examples/server",
     **{f"cells/{p.name}": f"cells/{p.name}" for p in (ROOT / "cells").iterdir()},
@@ -218,6 +218,10 @@ for name in ["hello", "users", "greet", "server", "shell"]:
          f"[On GitHub]({REPO}/tree/main/examples/{name}).\n\n" + "\n\n".join(code(f) for f in files))
 
 page("project/benchmarks", "Benchmarks", section("README.md", "Benchmarks"), order=1)
+page("project/compare", "Compare: Express, Axum, FastAPI", whole("docs/compare.md"),
+     "Blust vs Express, Axum and FastAPI: a fast Express alternative for Blood, with benchmarks and limits.", 0)
+page("project/faq", "FAQ", whole("docs/faq.md"),
+     "Fast web framework for Blood, Express alternative, REST APIs, OpenAPI, CORS and JWT: answers about Blust.", 6)
 page("project/express", "Coming from Express", section("README.md", "Coming from Express"), order=2)
 page("project/ai-agents", "Build with an AI agent", section("README.md", "Build with an AI agent")
      + f"\n\n## For tools\n\n- [llms.txt]({BASE}/llms.txt)\n- [llms-full.txt]({BASE}/llms-full.txt)\n\n"
@@ -235,9 +239,11 @@ for svg in (ROOT / "docs/assets").glob("*.svg"):
         # The header logo is on every page: its lines settle instead of moving while you read.
         (assets / svg.name).write_text(svg.read_text().replace("linear infinite", "linear 3"))
 
+(public / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}{BASE}/sitemap-index.xml\n")
 pages = [(s, t, b) for s, t, b in written if s != "index"]
 (public / "llms.txt").write_text(
-    "# Blust\n\n> A tiny Express-style web framework for the Blood language. Pre-alpha.\n\n## Docs\n\n"
+    "# Blust\n\n> A fast, tiny Express-style web framework for the Blood programming language (bloodlang), for REST and JSON APIs. "
+    "An Express alternative for Blood. Pre-alpha.\n\n## Docs\n\n"
     + "".join(f"- [{t}]({SITE}{BASE}/{s}/)\n" for s, t, _ in pages))
 (public / "llms-full.txt").write_text("\n\n".join(f"# {t}\n\n{b}" for _, t, b in pages) + "\n")
 print(f"{len(written)} pages")

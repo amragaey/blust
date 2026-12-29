@@ -198,6 +198,11 @@ app.use(blust.cors.open)
 
 [What each cell does and how to write one](docs/cells.md).
 
+## Compare and FAQ
+
+Looking for an Express alternative in Blood, or weighing Blust against Axum or FastAPI?
+See [the comparison](docs/compare.md) and [the FAQ](docs/faq.md).
+
 ## Coming from Express
 
 <table>
