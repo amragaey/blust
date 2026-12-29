@@ -81,7 +81,7 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 
 <div class="cells" id="cell-demo">
 <div class="cells-ring">
-  <div class="cells-core"><img src="{{base}}/favicon.svg" alt="" width="40" height="40" /><span>core</span></div>
+  <div class="cells-core"><img src="{{base}}/favicon.svg" alt="Blust drop-and-spark icon" width="40" height="40" /><span>core</span></div>
   <ul aria-label="Cells, pressed when plugged in">
     {cells.map(([name], i) => <li style={`--a:${i * 45 - 90}deg`}><button type="button" aria-pressed="true" disabled>{name}</button></li>)}
   </ul>

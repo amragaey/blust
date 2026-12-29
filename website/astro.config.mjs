@@ -16,7 +16,7 @@ export default defineConfig({
     starlight({
       title: 'Blust',
       description: 'Blust is a fast, Express-style web framework for the Blood language (bloodlang): routing, middleware, OpenAPI and optional cells.',
-      logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg', replacesTitle: true },
+      logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg', alt: 'Blust logo', replacesTitle: true },
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/amragaey/blust' }],
       components: { SocialIcons: './src/components/SocialIcons.astro' },
