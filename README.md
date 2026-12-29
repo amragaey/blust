@@ -90,6 +90,7 @@ You need [Blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25
 Blood has no central registry: packages are Git repositories pinned by tag. Run
 `blood new myapp`, then make `package.blood` look like this. Blood asks you to grant
 capabilities by hand, which is why they are all spelled out.
+`blood pkg add` alone stops with "authority approval required": it does not write the grants for you.
 
 ```blood
 Package {
