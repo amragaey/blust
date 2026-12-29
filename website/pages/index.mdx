@@ -1,17 +1,17 @@
 ---
 title: Blust
-description: Blust is a fast, tiny Express-style HTTP web framework for the Blood language (Blood lang, bloodlang), for REST and JSON APIs.
+description: Blust is a tiny, fast web framework for the Blood language (Blood lang, bloodlang), for REST and JSON APIs.
 head:
   - tag: title
-    content: "Blust: fast Express-style web framework for Blood"
+    content: "Blust: the tiny, fast web framework for Blood"
   - tag: script
     attrs:
       type: application/ld+json
-    content: '{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Blust","description":"Fast Express-style web framework for the Blood programming language","url":"https://blust.dev/","codeRepository":"https://github.com/amragaey/blust","programmingLanguage":"Blood","license":"https://github.com/amragaey/blust/blob/main/LICENSE","keywords":"Blood web framework, bloodlang, HTTP, REST API, Express alternative, OpenAPI"}'
+    content: '{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Blust","description":"Tiny, fast web framework for the Blood programming language","url":"https://blust.dev/","codeRepository":"https://github.com/amragaey/blust","programmingLanguage":"Blood","license":"https://github.com/amragaey/blust/blob/main/LICENSE","keywords":"Blood web framework, bloodlang, HTTP, REST API, Express alternative, OpenAPI"}'
 template: splash
 hero:
   title: Routes go brrr.
-  tagline: Blust is a tiny Express-style web framework for Blood. Small core, optional cells, ready for your AI agent.
+  tagline: The tiny, fast web framework for Blood. Just routes. Cells for the rest.
   image:
     # The mark from docs/assets/logo-light.svg, in parts so that each one can move.
     html: >-
@@ -49,7 +49,7 @@ export const cells = [
 
 ## Write&nbsp;it. Build&nbsp;it. Call&nbsp;it.
 
-This is a whole app. If you know Express, [you already know most of it]({{base}}/project/express/).
+This is a whole app. [Coming from Express?]({{base}}/project/express/)
 
 <div class="demo">
 <div class="demo-code">
@@ -122,7 +122,7 @@ let user = blust.session.read(req, res, state)
 ## In the core
 
 <CardGrid>
-  <Card title="Express shape">`app.get`, `app.use`, `res.json`, `res.next()`, and routers you mount under a prefix. [Routing]({{base}}/guide/routing/).</Card>
+  <Card title="Familiar shape">`app.get`, `app.use`, `res.json`, `res.next()`, and routers you mount under a prefix. [Routing]({{base}}/guide/routing/).</Card>
   <Card title="Auto docs">One line, `app.docs("My API")`, serves `/openapi.json` and `/docs`. [OpenAPI]({{base}}/guide/openapi/).</Card>
   <Card title="Tests without sockets">`app.inject` runs a request through the whole pipeline, in-process. [Testing]({{base}}/guide/testing/).</Card>
   <Card title="Agent-ready">The template ships a [guide for coding agents]({{base}}/project/ai-agents/), and the docs are served as [llms.txt]({{base}}/llms.txt).</Card>

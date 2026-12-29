@@ -1,6 +1,6 @@
 # Blust compared with Express, Axum and FastAPI
 
-Blust is a fast, Express-style web framework for the **Blood** programming language (bloodlang).
+Blust is a tiny, fast web framework for the **Blood** programming language (bloodlang).
 This page helps you decide whether it fits, including when it does not.
 
 | | Blust | Express | Axum | FastAPI |
@@ -17,7 +17,7 @@ Your app will differ. [Method and raw data](../bench/README.md).
 ## An Express alternative for Blood
 
 If you know Express, you know most of Blust: `app.get`, `app.post`, `app.use`, routers,
-`req.param` and `res.send`. The difference is the language: Blust apps are written in Blood and
+`blust.param` and `res.send`. The difference is the language: Blust apps are written in Blood and
 compile to one native binary. [Coming from Express](https://blust.dev/project/express/) shows the
 mapping.
 

@@ -29,7 +29,7 @@ blood check && blood lint && blood test
 
 ## What we say yes to
 
-- It reads like something an Express user would guess.
+- It reads like something a web developer would guess.
 - It costs nothing for people who don't use it.
 - It has a test.
 - It does not make the README claim something we haven't measured.

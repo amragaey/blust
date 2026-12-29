@@ -1,4 +1,4 @@
-/// Blust: Express-style routing for Blood, on top of the first-party `http` package.
+/// Blust: a tiny, fast web framework for Blood, on top of the first-party `http` package.
 namespace blust
 
 priv struct Route<S> {
