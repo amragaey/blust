@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-29)
 
 - `blust.tls`: HTTPS (TLS 1.3, HTTP/1.1) around any `http.App` layer.
 - `blust.session`: sessions in a signed cookie, with expiry.
