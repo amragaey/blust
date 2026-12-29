@@ -20,7 +20,7 @@ The easiest way to contribute: [Write a cell](docs/writing-cells.md).
 
 ## Run it locally
 
-Install [Blood v0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), then:
+Install [Blood v0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26), then:
 
 ```sh
 blood pkg fetch
