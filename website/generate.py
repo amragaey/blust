@@ -17,7 +17,7 @@ SITE = os.environ.get("SITE_URL", "https://blust.dev")
 # Links between repository files that have a page of their own.
 PAGES = {
     "docs/cells.md": "cells/overview", "docs/writing-cells.md": "cells/write-a-cell", "docs/production.md": "production/deploy",
-    "docs/limitations.md": "production/limitations", "template/AGENTS.md": "project/ai-agents", "docs/compare.md": "project/compare", "docs/faq.md": "project/faq",
+    "docs/limitations.md": "production/limitations", "template/AGENTS.md": "project/ai-agents", "docs/compare.md": "project/compare", "examples/https": "examples/https", "docs/faq.md": "project/faq",
     "CONTRIBUTING.md": "project/contributing", "SECURITY.md": "production/security",
     "examples/shell": "examples/shell", "examples/server": "examples/server",
     **{f"cells/{p.name}": f"cells/{p.name}" for p in (ROOT / "cells").iterdir()},
@@ -211,7 +211,7 @@ page("production/limitations", "Known limits", whole("docs/limitations.md"), ord
 
 page("examples/template", "Starter template", f"[On GitHub]({REPO}/tree/main/template).\n\n"
      + code("template/main.blood") + "\n\n" + code("template/main_tests.blood"), order=0)
-for name in ["hello", "users", "greet", "server", "shell"]:
+for name in ["hello", "users", "greet", "server", "shell", "https"]:
     files = [str(p.relative_to(ROOT)) for p in sorted((ROOT / "examples" / name).glob("*.blood"))
              if p.name != "package.blood" and not p.name.endswith("_tests.blood")]
     page(f"examples/{name}", name.capitalize(),

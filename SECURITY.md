@@ -14,4 +14,5 @@ not a public issue. Only the latest release gets fixes.
 - **Broad grants.** Blood's `http` package requires `Net`, `Process`, `Fs`, `Clock`, `Random` and
   `Scheduler`, so anything built on it, Blust and its cells included, must be granted all six. The
   grant is wider than what Blust itself uses. Pin a tag and read what you install.
-- **No TLS.** Terminate it in a proxy.
+- **TLS.** `blust.tls` uses Blood's TLS, which is unaudited. Terminate TLS in a proven proxy.
+- **Sessions.** `blust.session` signs cookies but does not encrypt them or revoke them.

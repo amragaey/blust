@@ -11,6 +11,6 @@
     "Cells are separate packages named blust.<name> (path cells/<name>): add the Dep in package.blood, then run `blood pkg lock`.",
     "res.html does not escape its input.",
     "Test without a server with app.inject(http.TestReq...), and close the app at the end of the test.",
-    "Blust has no TLS, HTTP/2, sessions, templates, WebSockets or async handlers. Say so instead of inventing an API."
+    "Blust has no HTTP/2, server-side sessions, templates, WebSockets or async handlers. Say so instead of inventing an API."
   ]
 }

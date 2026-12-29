@@ -38,8 +38,12 @@
   const set = (button, on) => {
     button.setAttribute('aria-pressed', on);
     const i = lines.findIndex((line) => line.textContent.includes(`blust.${button.textContent}.`));
-    // The form cell is used inside a handler: its blank line and comment go with it.
-    for (const line of button.textContent === 'form' ? lines.slice(i - 2) : [lines[i]]) line.classList.toggle('out', !on);
+    lines[i].classList.toggle('out', !on);
+    // Some cells are used inside a handler: the blank line and comment go when none of those is in.
+    const inHandler = lines.filter((line) => /blust\.(form|session)\./.test(line.textContent));
+    const at = lines.indexOf(inHandler[0]);
+    const none = inHandler.every((line) => line.classList.contains('out'));
+    for (const line of lines.slice(at - 2, at)) line.classList.toggle('out', none);
     all.textContent = buttons.some((b) => b.getAttribute('aria-pressed') === 'true') ? 'Unplug all' : 'Plug all in';
   };
   const stop = () => { timers.forEach(clearTimeout); timers = []; };

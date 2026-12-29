@@ -1,0 +1,67 @@
+namespace blust.session
+
+struct Site { secret: str }
+
+impl Keys for Site {
+    fn session_secret(state: Self) -> str { state.secret.clone() }
+}
+
+fn login(req: http.Request, mut res: blust.Res, state: Site) {
+    if start(mut res, state, "ada|admin", 60u64) {
+        res.send("in")
+    } else {
+        res.status(500u16)
+    }
+}
+
+fn me(req: http.Request, mut res: blust.Res, state: Site) {
+    let who: str = match read(req, res, state) {
+        .Some(user) => user,
+        .None => "nobody",
+    }
+    res.send(who)
+}
+
+fn logout(req: http.Request, mut res: blust.Res, state: Site) {
+    end(mut res)
+    res.send("out")
+}
+
+const DAY: str = "Sun, 27 Dec 2026 00:00:00 GMT"
+const LATER: str = "Sun, 27 Dec 2026 00:02:00 GMT"
+
+fn site(move secret: str) -> blust.App<Site> {
+    let app = blust.App.new(Site { secret })
+    app.post("/login", login)
+    app.post("/logout", logout)
+    app.get("/me", me)
+    app
+}
+
+fn whoami(app: blust.App<Site>, cookie: str, date: str) -> str {
+    blust.text(app.inject(http.TestReq.get("/me").header("date", date).header("cookie", cookie)))
+}
+
+test "a signed cookie is read back until it expires, and not when altered" {
+    let app = site("test-key".repeat(4u64))
+    let res = app.inject(http.TestReq.post("/login").header("date", DAY))
+    assert res.status == 200
+    let header: str = res.header("set-cookie") ?? ""
+    assert header.contains("HttpOnly") && header.contains("Secure") && header.contains("SameSite=Lax")
+    let cookie: str = header[0u64..(header.find(";") ?? 0u64)].clone()
+    assert whoami(app, cookie, DAY) == "ada|admin"
+    assert whoami(app, cookie, LATER) == "nobody"
+    assert whoami(app, "${cookie}0", DAY) == "nobody"
+    assert whoami(app, "session=", DAY) == "nobody"
+    let out = app.inject(http.TestReq.post("/logout"))
+    assert (out.header("set-cookie") ?? "").contains("Max-Age=0")
+    let _ = app.close()
+}
+
+test "a short secret signs nothing" {
+    let app = site("short")
+    let res = app.inject(http.TestReq.post("/login").header("date", DAY))
+    assert res.status == 500
+    assert res.header("set-cookie") == .None
+    let _ = app.close()
+}

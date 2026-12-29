@@ -43,6 +43,8 @@ export const cells = [
   ['files', 'Assets with ETags'],
   ['compress', 'Gzip responses'],
   ['form', 'Form fields'],
+  ['session', 'Signed-cookie sessions'],
+  ['tls', 'HTTPS'],
 ];
 
 ## Write&nbsp;it. Build&nbsp;it. Call&nbsp;it.
@@ -83,7 +85,7 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 <div class="cells-ring">
   <div class="cells-core"><img src="{{base}}/favicon.svg" alt="Blust drop-and-spark icon" width="40" height="40" /><span>core</span></div>
   <ul aria-label="Cells, pressed when plugged in">
-    {cells.map(([name], i) => <li style={`--a:${i * 45 - 90}deg`}><button type="button" aria-pressed="true" disabled>{name}</button></li>)}
+    {cells.map(([name], i) => <li style={`--a:${i * 360 / cells.length - 90}deg`}><button type="button" aria-pressed="true" disabled>{name}</button></li>)}
   </ul>
 </div>
 <div class="cells-code">
@@ -97,14 +99,16 @@ app.use(blust.auth.api_key)
 app.use(blust.jwt.verify)
 app.use(blust.files.serve)
 app.after(blust.compress.gzip)
+blust.tls.listen(8443u16, server)? // in main
 
 // and in a handler:
 let name = blust.form.field(req, "name")
+let user = blust.session.read(req, res, state)
 ```
 
 <p class="demo-foot needs-js"><span>Select a cell to plug it in or out.</span> <button type="button" class="pill" id="plug-all">Unplug all</button></p>
 
-`ratelimit`, `auth`, `jwt` and `files` also ask your state for something, such as a key: you implement one small trait.
+`ratelimit`, `auth`, `jwt`, `files` and `session` also ask your state for something, such as a key: you implement one small trait.
 
 </div>
 </div>

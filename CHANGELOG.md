@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- `blust.tls`: HTTPS (TLS 1.3, HTTP/1.1) around any `http.App` layer.
+- `blust.session`: sessions in a signed cookie, with expiry.
+
 ## 0.3.2 (2026-12-29)
 
 - Built and tested on Blood 0.0.26. No changes to the library code.

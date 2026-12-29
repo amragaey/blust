@@ -1,0 +1,58 @@
+/// Sessions in a signed cookie. Implement `blust.session.Keys` on the app's state, then
+/// `start` after sign-in, `read` on later requests and `end` to sign out.
+///
+/// The value is signed, not encrypted: the client can read it, so store an id, not a secret.
+/// Nothing is kept on the server, so a copied cookie works until it expires.
+namespace blust.session
+
+priv const COOKIE: str = "session"
+priv const MIN_SECRET_BYTES: u64 = 32
+
+/// Gives the cell its signing secret: at least 32 bytes, from the environment, never from the code.
+pub trait Keys {
+    fn session_secret(state: Self) -> str
+}
+
+/// Signs `value` into a cookie that lasts `max_age` seconds: `HttpOnly`, `Secure`,
+/// `SameSite=Lax`. Returns false, setting nothing, when the secret is too short.
+pub fn start<S: Keys + ?Discard>(mut res: blust.Res, state: S, value: str, max_age: u64) -> bool {
+    let secret = state.session_secret()
+    if secret.len < MIN_SECRET_BYTES { return false }
+    let key = std.bytes.of_str(secret)
+    let signed = http.Cookie.sign(key.view_of(), "${res.now() + max_age.to_i64()}|${value}")
+    let options = http.CookieOptions { max_age: .Some(max_age) }
+    if http.Cookie.format(COOKIE, signed, options) is .Some(header) {
+        res.append("set-cookie", header)
+        true
+    } else {
+        false
+    }
+}
+
+/// The signed-in value, or `None` when the cookie is missing, altered or expired.
+pub fn read<S: Keys + ?Discard>(req: http.Request, res: blust.Res, state: S) -> Option<str> {
+    let secret = state.session_secret()
+    if secret.len < MIN_SECRET_BYTES { return .None }
+    let header = req.header("cookie") ?? ""
+    let signed: str = match http.Cookie.get(header, COOKIE) {
+        .Some(value) => value,
+        .None => return .None,
+    }
+    let key = std.bytes.of_str(secret)
+    let payload: str = match http.Cookie.verify(key.view_of(), signed) {
+        .Some(text) => text,
+        .None => return .None,
+    }
+    let bar = payload.find("|") ?? return .None
+    let expires = std.num.parse_i64(payload[0u64..bar]) ?? return .None
+    if res.now() >= expires { return .None }
+    .Some(payload[bar + 1u64..payload.len].clone())
+}
+
+/// Tells the browser to drop the cookie.
+pub fn end(mut res: blust.Res) {
+    let options = http.CookieOptions { max_age: .Some(0u64) }
+    if http.Cookie.format(COOKIE, "", options) is .Some(header) {
+        res.append("set-cookie", header)
+    }
+}

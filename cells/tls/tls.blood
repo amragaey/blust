@@ -1,0 +1,46 @@
+/// HTTPS without a proxy: put your app in a layer, then `blust.tls.listen(8443u16, server)?`.
+///
+/// Your `package.blood` also needs `Dep { name: "tls", source: .Blood, caps: [.Fs] }`, and you
+/// must delete the `Grant { via: ["http", "tls"], ... }` line: Blood refuses both at once.
+///
+/// TLS 1.3 and HTTP/1.1 only. **Blood's TLS is unaudited**: use a proven proxy in production.
+namespace blust.tls
+
+/// Builds the server identity from PEM text: the certificate chain (leaf first), its private
+/// key, and the host names it answers for.
+pub fn server(cert_pem: str, key_pem: str, move names: Vec<str>) -> tls.TlsServer fails { tls.ServerConfigError } {
+    let cert = std.bytes.of_str(cert_pem)
+    let key = std.bytes.of_str(key_pem)
+    let identity = tls.ServerIdentity.from_pem(cert.view_of(), key.view_of(), move names)?
+    tls.TlsServer.from_config(tls.ServerConfig { identities: [identity], alpn: ["http/1.1"] })?
+}
+
+/// Serves the provided `http.App` layer over HTTPS on every interface until Ctrl-C or SIGTERM.
+/// The layer calls `blust.catch_all` in `routes` and `app.respond` in `handle`.
+pub fn listen(port: u16, move server: tls.TlsServer)
+    needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals, std.sys.Random }
+    fails { std.sys.IoError, http.RouteConflict }
+{
+    let (bound, handle) = try {
+        http.BoundServer.bind(http.ServerConfig { addr: http.ANY_ADDR, port })?
+    } catch {
+        e => {
+            server.close()
+            fail e
+        },
+    }
+    defer handle.release()
+    let signals = try {
+        std.sys.Signals.open([.Int, .Term])?
+    } catch {
+        e => {
+            server.close()
+            bound.close()
+            fail e
+        },
+    }
+    defer signals.close() ?? ()
+    provide { http.Exchange.FromApp, http.SseHub.None, http.Ticker.None, http.WorkerLane.None, http.PipeLane.None } {
+        bound.run_tls_on_signals(move server, signals)?
+    }
+}

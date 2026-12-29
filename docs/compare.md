@@ -37,5 +37,6 @@ routes, but you write the body schemas yourself and nothing validates requests a
 
 ## What Blust does not have yet
 
-No database access inside handlers, no sessions, cookies, templates, WebSockets, TLS or HTTP/2.
+No database access inside handlers, no server-side sessions, templates, WebSockets or HTTP/2.
+HTTPS and signed-cookie sessions are cells.
 See [known limits](limitations.md).
