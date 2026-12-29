@@ -68,7 +68,7 @@ pub layer blust.sse.Events: http.Exchange needs { http.App, http.SseHub } {
 /// The layer calls `blust.catch_all` in `routes` and `app.respond` in `handle`.
 ///
 /// Ctrl-C stops the process at once, cutting open streams: Blood 0.0.26 cannot build the graceful
-/// version of this server.
+/// version of this server (https://github.com/anomalyco/blood/issues/10445).
 pub fn listen(port: u16)
     needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random }
     fails { std.sys.IoError, http.RouteConflict }

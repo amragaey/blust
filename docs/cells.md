@@ -48,7 +48,7 @@ requires `exp` and `sub`, and hands the subject to your handler as `res.local("s
 | `blust.ratelimit` | `app.use(blust.ratelimit.throttle)` | One token bucket for the whole server; implement `blust.ratelimit.Limited` |
 | `blust.session` | `blust.session.start`, `read`, `end` | Signed cookie; implement `blust.session.Keys` |
 | `blust.tls` | `blust.tls.listen(8443u16, server)?` | HTTPS without a proxy; [example](../examples/https). Blood's TLS is unaudited |
-| `blust.sse` | `blust.sse.subscribe`, `publish`, then `blust.sse.listen` | Server-sent events; [example](../examples/events). One process only |
+| `blust.sse` | `blust.sse.subscribe`, `publish`, then `blust.sse.listen` | Server-sent events; [guide](events.md). One process only |
 
 ## Write one
 

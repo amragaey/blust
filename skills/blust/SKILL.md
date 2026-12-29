@@ -107,7 +107,7 @@ Add a `Dep` like the ones in `package.blood`, with `path: "cells/<name>"`, then 
 | `blust.jwt` | implement `blust.jwt.Keys` (`fn secret`), `app.use(blust.jwt.verify)`, read `res.local("sub")` |
 | `blust.form` | `blust.form.field(req, "name")` |
 | `blust.compress` | `app.after(blust.compress.gzip)` |
-| `blust.sse` | server-sent events: `blust.sse.subscribe(mut res, topic)`, `publish(mut res, topic, data)`, served by `blust.sse.listen` around your layer; see `examples/events` |
+| `blust.sse` | server-sent events: `blust.sse.subscribe(mut res, topic)`, `publish(mut res, topic, data)`, served by `blust.sse.listen` around your layer; see below |
 | `blust.session` | implement `blust.session.Keys` (`fn session_secret`, 32+ bytes), then `blust.session.start`, `read`, `end` |
 | `blust.tls` | HTTPS: `blust.tls.listen` around your layer; see `examples/https`. Also needs the `tls` dep, without the `http`, `tls` grant |
 | `blust.files` | implement `blust.files.Source` (`fn file(state: Self, path: str) -> Option<str>`) |
@@ -152,6 +152,60 @@ fn admin_only(req: http.Request, mut res: blust.Res, state: State) {
     }
 }
 ```
+
+## Server-sent events
+
+Add `Dep { name: "blust.sse", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.5.0", path: "cells/sse" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }` to `deps`. Handlers call `subscribe` and `publish`; `main` serves a layer with
+`blust.sse.listen` instead of `app.listen`:
+
+```blood
+fn follow(req: http.Request, mut res: blust.Res, state: ()) {
+    blust.sse.subscribe(mut res, "messages")
+}
+
+fn post(req: http.Request, mut res: blust.Res, state: ()) {
+    let text: str = match try std.text.from_utf8(req.body_bytes().to_vec()) {
+        .Ok(t) => t,
+        .Err(_) => "",
+    }
+    blust.sse.publish(mut res, "messages", text)
+    res.status(202u16)
+}
+
+fn site() -> blust.App<()> {
+    let app = blust.App.new(())
+    app.get("/events", follow)
+    app.post("/messages", post)
+    app
+}
+
+fn shut_down(move app: blust.App<()>) {
+    app.close()
+}
+
+/// The layer owns the app. `blust.sse.listen` serves it.
+layer Web(move app: blust.App<()>): http.App needs { std.sys.Clock } {
+    defer shut_down(move app)
+
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        blust.catch_all(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        app.respond(mut req)
+    }
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let app = site()
+        app.build()?
+        provide { Web(move app) } { blust.sse.listen(3000u16)? }
+    }
+}
+```
+
+One process only, and Ctrl-C cuts open streams. There are no event names or replay.
 
 ## Databases, files, logging: a layer
 
