@@ -1,7 +1,7 @@
 /// Blust: Express-style routing for Blood, on top of the first-party `http` package.
 namespace blust
 
-struct Route<S> {
+priv struct Route<S> {
     method: http.Method,
     pattern: str,
     handler: fn(http.Request, mut Res, S) -> (),

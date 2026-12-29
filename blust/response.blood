@@ -1,7 +1,7 @@
 namespace blust
 
 @derive(std.Json)
-struct Problem { error: str }
+priv struct Problem { error: str }
 
 /// The response a handler builds. Nothing is sent until the handler returns;
 /// the last body written wins.
