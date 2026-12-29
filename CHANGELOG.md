@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Faster `app.listen` with pipelined requests (about 3-4%): only the current request is copied, and the
+  date is parsed once a second. `req.rx` no longer holds the requests that follow.
 - **Security fix:** under `app.listen`, `res.now()` was always 0 (0.2.0 to 0.5.0). Signed-cookie
   sessions never expired on the server, and `blust.jwt` rejected every token. Apps served through their
   own layer were not affected. Sessions issued by the old code are now treated as expired.

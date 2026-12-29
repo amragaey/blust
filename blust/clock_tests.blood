@@ -27,3 +27,33 @@ test "res.now() is the current time under listen" {
     assert reply.contains("now=1767225600")
     app.close()
 }
+
+fn echo(req: http.Request, mut res: Res, state: ()) {
+    res.send("${param(req, "id")} ${req.body_bytes().len()} ${req.rx.len()}")
+}
+
+// Two requests arrive together: the handler for the first sees only its own bytes.
+fn piped(first: str) -> str {
+    let app = App.new(())
+    app.post("/n/:id", echo)
+    let built: Option<()> = try app.build()
+    assert built is .Some
+    let rx = std.bytes.Bytes.new()
+    rx.push_str(first)
+    rx.push_str("GET /n/8 HTTP/1.1\r\nhost: x\r\n\r\n")
+    let scan: u64 = 0
+    let tx = std.bytes.Bytes.new()
+    if http.next_request(rx.view_of(), mut scan, 1024u64) is .Whole { req: wire } {
+        app.handle(wire, rx.view_of(), "Date: Thu, 01 Jan 2026 00:00:00 GMT\r\n", false, mut tx)
+    }
+    app.close()
+    match try std.text.from_utf8(tx.into_vec()) {
+        .Ok(t) => t,
+        .Err(_) => "",
+    }
+}
+
+test "a pipelined request is not copied into the one before it" {
+    let sized = "POST /n/7 HTTP/1.1\r\nhost: x\r\ncontent-length: 2\r\n\r\nhi"
+    assert piped(sized).contains("\r\n\r\n7 2 ${sized.len()}")
+}

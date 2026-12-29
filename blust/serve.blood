@@ -87,7 +87,8 @@ impl<S: ?Discard> http.Handler for App<S> {
     fn handle(mut app: Self, wire: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
         let buffer = std.mem.replace(mut app.scratch, std.bytes.Bytes.new())
         buffer.clear()
-        buffer.push_bytes(rx)
+        // Only this request: `rx` runs on through any pipelined after it.
+        buffer.push_bytes(rx[0u64..wire.wire_len()])
         let req = http.Request.from_wire(wire, move buffer)
         let res = if app.router is .Some(router) {
             app.tick(date)
@@ -104,14 +105,22 @@ impl<S: ?Discard> http.Handler for App<S> {
 /// `line` is the whole header line the server appends to replies: `Date: <date>\r\n`.
 priv fn App.tick<S: ?Discard>(mut app: App<S>, line: [u8]) {
     let date: [u8] = if line.len() == 37u64 { line[6..35] } else { line }
+    // The line changes once a second, so most requests stop here without allocating.
+    if same_bytes(date, app.date) { return }
     let text: str = match try std.text.from_utf8(date.to_vec()) {
         .Ok(t) => t,
         .Err(_) => "",
     }
-    if text != app.date {
-        app.now = unix_seconds(text)
-        app.date = text
+    app.now = unix_seconds(text)
+    app.date = text
+}
+
+priv fn same_bytes(a: [u8], b: [u8]) -> bool {
+    if a.len() != b.len() { return false }
+    for i in 0..a.len() {
+        if a[i] != b[i] { return false }
     }
+    true
 }
 
 priv fn unix_seconds(date: str) -> i64 {
