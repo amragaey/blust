@@ -3,10 +3,10 @@ Lock {
     LockedDep {
       name: "blust"
       url: "https://github.com/amragaey/blust.git"
-      version: "0.3.2"
-      ref: "refs/tags/v0.3.2"
-      commit: "0259403eea44529be4463d99090cf73e240dca44"
-      hash: "blake3:20ffa0e07600dc561c12d4251713811b37ee4bf0fd9cb8e4c512ad45204186d5"
+      version: "0.4.0"
+      ref: "refs/tags/v0.4.0"
+      commit: "b8878a41ed201e0f427ecd55576d5380017c2cd8"
+      hash: "blake3:c43c27a8e9d56aeb2b437e72881fa9f7f16f60b4fd4acaced5bb872d306dabb1"
       path: "blust"
       deps: ["http"]
       caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -14,10 +14,10 @@ Lock {
     LockedDep {
       name: "blust.cors"
       url: "https://github.com/amragaey/blust.git"
-      version: "0.3.2"
-      ref: "refs/tags/v0.3.2"
-      commit: "0259403eea44529be4463d99090cf73e240dca44"
-      hash: "blake3:cacc62b5001bf07843025633fe928f3a960c18d073d0ffbce2cb3375e0780e76"
+      version: "0.4.0"
+      ref: "refs/tags/v0.4.0"
+      commit: "b8878a41ed201e0f427ecd55576d5380017c2cd8"
+      hash: "blake3:bd096dbc2c235f2cd3ba474c7769be8fb804984a8e8f07c52d7d76a35e9c1bdc"
       path: "cells/cors"
       deps: ["blust", "http"]
       caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -25,10 +25,10 @@ Lock {
     LockedDep {
       name: "blust.helmet"
       url: "https://github.com/amragaey/blust.git"
-      version: "0.3.2"
-      ref: "refs/tags/v0.3.2"
-      commit: "0259403eea44529be4463d99090cf73e240dca44"
-      hash: "blake3:0598e281cd890b4ecd28a92bf821f902b6ae25ac4048331ef81997882197baec"
+      version: "0.4.0"
+      ref: "refs/tags/v0.4.0"
+      commit: "b8878a41ed201e0f427ecd55576d5380017c2cd8"
+      hash: "blake3:0bd061d3640cc9641b5330b6c82df25452aa69e82277f982a9a2d2e257093b46"
       path: "cells/helmet"
       deps: ["blust", "http"]
       caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
