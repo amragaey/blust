@@ -4,7 +4,7 @@ namespace blust.jwt
 struct Site {}
 
 impl Keys for Site {
-    fn secret(state: Self) -> str { "0123456789abcdef0123456789abcdef" }
+    fn secret(state: Self) -> str { std.text.repeat("test-key", 4u64) }
 }
 
 fn me(req: http.Request, mut res: blust.Res, state: Site) {
@@ -34,11 +34,11 @@ fn ask(auth: str) -> (u16, str) {
 const NOW: i64 = 1798329600
 
 test "a valid token passes, expired and forged ones do not" {
-    let secret = "0123456789abcdef0123456789abcdef"
+    let secret = std.text.repeat("test-key", 4u64)
     let good = ask("Bearer ${token("ada", NOW + 60, secret)?}")
     assert good.0 == 200 && good.1 == "ada"
     assert ask("Bearer ${token("ada", NOW - 3600, secret)?}").0 == 401
-    assert ask("Bearer ${token("ada", NOW + 60, "ffffffffffffffffffffffffffffffff")?}").0 == 401
+    assert ask("Bearer ${token("ada", NOW + 60, std.text.repeat("bad-key!", 4u64))?}").0 == 401
     assert ask("Bearer nonsense").0 == 401
     assert ask("").0 == 401
 }
