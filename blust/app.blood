@@ -5,6 +5,8 @@ priv struct Route<S> {
     method: http.Method,
     pattern: str,
     handler: fn(http.Request, mut Res, S) -> (),
+    /// For a `Named` route: where its value is kept. The handler is not run.
+    slot: Option<u64>,
 }
 
 /// Routes, middleware and the state every handler receives.
@@ -46,7 +48,7 @@ pub fn App.after<S: ?Discard>(mut app: App<S>, handler: fn(http.Request, mut Res
 
 /// Registers `handler` for any method. `path` may use `:name` or `{name}` for parameters.
 pub fn App.on<S: ?Discard>(mut app: App<S>, method: http.Method, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
-    app.routes.push(Route { method, pattern: braces(path), handler })
+    app.routes.push(Route { method, pattern: braces(path), handler, slot: .None })
 }
 
 /// Registers a GET handler.

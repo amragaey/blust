@@ -1,10 +1,12 @@
 namespace shell
 
-test "the layer serves the database route and passes the rest to the app" {
+test "named routes use the database in their closure and the rest go to the app" {
     let database = "/tmp/blust-shell-test-${std.perf.now_ns()}.db"
     provide { std.sys.Host, Shell(site(), database) } {
-        assert http.call(.Post, "/notes").status == 200
-        assert blust.text(http.call(.Get, "/notes")) == "1\n"
+        assert http.call(.Post, "/notes").status == 422
+        assert http.call(.Get, "/notes/1").status == 404
+        assert http.call_req(http.TestReq.post("/notes").body_json(r#"{"text":"hi"}"#)).status == 201
+        assert blust.text(http.call(.Get, "/notes/1")) == r#"{"id":1,"text":"hi"}"#
         assert http.call(.Get, "/").status == 200
         assert http.call(.Get, "/nope").status == 404
     }

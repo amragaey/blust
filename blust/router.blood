@@ -13,7 +13,7 @@ pub fn Router.new<S: ?Discard>() -> Router<S> {
 
 /// Registers `handler` for `method`, relative to where the router is mounted.
 pub fn Router.on<S: ?Discard>(mut router: Router<S>, method: http.Method, path: str, handler: fn(http.Request, mut Res, S) -> ()) {
-    router.routes.push(Route { method, pattern: braces(path), handler })
+    router.routes.push(Route { method, pattern: braces(path), handler, slot: .None })
 }
 
 /// Registers a GET handler.
