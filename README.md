@@ -205,7 +205,7 @@ app.use(blust.cors.open)
 ## Compare and FAQ
 
 Looking for an Express alternative in Blood, or weighing Blust against Axum or FastAPI?
-See [the comparison](docs/compare.md) and [the FAQ](docs/faq.md).
+See [the comparison](docs/compare.md), [the FAQ](docs/faq.md) and [the roadmap](https://github.com/amragaey/blust/issues?q=is%3Aissue+label%3Aroadmap).
 
 ## Coming from Express
 

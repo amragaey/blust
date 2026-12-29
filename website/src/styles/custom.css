@@ -124,7 +124,7 @@ html:not(.has-js) .needs-js { visibility: hidden; }
 .cells-ring button:hover { border-color: var(--sl-color-accent); }
 .cells-ring li:has([aria-pressed='false'])::before { transform: rotate(var(--a)) scaleX(0); }
 .cells-code .ec-line { max-height: 3.5em; }
-.cells-code pre { min-height: calc(11 * var(--ec-codeLineHt) * 1em + 2 * var(--ec-codePadBlk)); }
+.cells-code pre { min-height: calc(13 * var(--ec-codeLineHt) * 1em + 2 * var(--ec-codePadBlk)); }
 .cells-code .copy { display: none; } /* it would copy the unplugged lines too */
 .cells-code .ec-line.out { max-height: 0; visibility: hidden; opacity: 0; }
 .sl-markdown-content .cell-list {

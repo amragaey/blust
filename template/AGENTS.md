@@ -103,6 +103,8 @@ Add a `Dep` like the ones in `package.blood`, with `path: "cells/<name>"`, then 
 | `blust.jwt` | implement `blust.jwt.Keys` (`fn secret`), `app.use(blust.jwt.verify)`, read `res.local("sub")` |
 | `blust.form` | `blust.form.field(req, "name")` |
 | `blust.compress` | `app.after(blust.compress.gzip)` |
+| `blust.session` | implement `blust.session.Keys` (`fn session_secret`, 32+ bytes), then `blust.session.start`, `read`, `end` |
+| `blust.tls` | HTTPS: `blust.tls.listen` around your layer; see `examples/https`. Also needs the `tls` dep, without the `http`, `tls` grant |
 | `blust.files` | implement `blust.files.Source` (`fn file(state: Self, path: str) -> Option<str>`) |
 | `blust.ratelimit` | implement `blust.ratelimit.Limited` (below), `app.use(blust.ratelimit.throttle)`. One bucket for all clients. Also add `Dep { name: "ratelimit", source: .Blood }` |
 
@@ -235,5 +237,5 @@ and mount a volume there.
 
 ## Not available
 
-No TLS or HTTP/2 (use a proxy), sessions, templates, WebSockets, async handlers or MongoDB.
+No HTTP/2, server-side sessions, templates, WebSockets, async handlers or MongoDB.
 Say so instead of inventing an API.

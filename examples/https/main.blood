@@ -1,0 +1,53 @@
+/// HTTPS with `blust.tls`. Reads the certificate and key from `TLS_CERT` and `TLS_KEY`.
+namespace https
+
+fn hello(req: http.Request, mut res: blust.Res, state: ()) {
+    res.send("Hello over TLS!")
+}
+
+fn site() -> blust.App<()> {
+    let app = blust.App.new(())
+    app.get("/", hello)
+    app
+}
+
+fn shut_down(move app: blust.App<()>) {
+    app.close()
+}
+
+/// The layer owns the app. Database or logging work would go in `handle` too.
+layer Web(move app: blust.App<()>): http.App needs { std.sys.Clock } {
+    defer shut_down(move app)
+
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        blust.catch_all(mut b)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        app.respond(mut req)
+    }
+}
+
+fn pem(variable: str, fallback: str) -> str needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } {
+    let path = std.sys.Env.var_non_empty(variable) ?? fallback
+    let bytes = std.sys.Fs.read_regular_bounded(path, 65_536u64)?
+    let text: str = match try std.text.from_utf8(bytes.view_of().to_vec()) {
+        .Ok(t) => t,
+        .Err(_) => "",
+    }
+    text
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.ServerConfigError } {
+    provide { std.sys.Host } {
+        let server = blust.tls.server(pem("TLS_CERT", "cert.pem")?, pem("TLS_KEY", "key.pem")?, ["localhost"])?
+        let app = site()
+        let built: Option<()> = try app.build()
+        if built is .None {
+            shut_down(move app)
+            server.close()
+            return
+        }
+        provide { Web(move app) } { blust.tls.listen(8443u16, move server)? }
+    }
+}

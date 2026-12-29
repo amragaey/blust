@@ -12,7 +12,8 @@ docker run -p 8080:8080 -e ADMIN_TOKEN=change-me blust-server
 
 ## Checklist
 
-- **TLS and HTTP/2:** terminate them in front, at a load balancer or reverse proxy.
+- **TLS and HTTP/2:** terminate them in front, at a load balancer or reverse proxy. `blust.tls`
+  serves HTTPS directly, but on Blood's unaudited TLS.
 - **Bind:** `listen` is loopback only. Containers need `listen_all`.
 - **Shutdown:** Ctrl-C and SIGTERM stop accepting and let open requests finish.
 - **Crashes:** a runtime trap ends the process. Run it under something that restarts it.

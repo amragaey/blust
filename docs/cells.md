@@ -6,7 +6,8 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 |---|---|---|---|
 | Middleware | Request and response processing | `app.use`, `app.after` | [cors](../cells/cors), [helmet](../cells/helmet), [auth](../cells/auth), [jwt](../cells/jwt), [compress](../cells/compress), [ratelimit](../cells/ratelimit) |
 | Codecs | Serialization and parsing | functions you call in a handler | [form](../cells/form) |
-| Plugins | Extra capabilities | routes or middleware | [files](../cells/files) |
+| Plugins | Extra capabilities | routes or middleware | [files](../cells/files), [session](../cells/session) |
+| Transport | How requests arrive | `main`, around your layer | [tls](../cells/tls) |
 | Connectors | External services and databases | your own layer around `app.respond` | [example](../examples/shell) |
 
 ## Add one
@@ -45,6 +46,8 @@ requires `exp` and `sub`, and hands the subject to your handler as `res.local("s
 | `blust.form` | `blust.form.field(req, "name")` | URL-encoded form fields |
 | `blust.compress` | `app.after(blust.compress.gzip)` | Text bodies of 1 KiB or more |
 | `blust.ratelimit` | `app.use(blust.ratelimit.throttle)` | One token bucket for the whole server; implement `blust.ratelimit.Limited` |
+| `blust.session` | `blust.session.start`, `read`, `end` | Signed cookie; implement `blust.session.Keys` |
+| `blust.tls` | `blust.tls.listen(8443u16, server)?` | HTTPS without a proxy; [example](../examples/https). Blood's TLS is unaudited |
 
 ## Write one
 

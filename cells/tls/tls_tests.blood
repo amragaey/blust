@@ -1,0 +1,15 @@
+namespace blust.tls
+
+fn refused(cert: str, key: str) -> bool {
+    match try server(cert, key, ["localhost"]) {
+        .Ok(built) => {
+            built.close()
+            false
+        }
+        .Err(_) => true,
+    }
+}
+
+test "text that is not a certificate is refused" {
+    assert refused("not a certificate", "not a key")
+}
