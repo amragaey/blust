@@ -1,11 +1,11 @@
 ---
 name: blust
-description: Build web apps and APIs with Blust, the Express-style framework for the Blood language. Use when writing or changing code that imports blust.
+description: Build web apps and APIs with Blust, the tiny, fast web framework for the Blood language. Use when writing or changing code that imports blust.
 ---
 # Building with Blust (read this before writing code)
 
-Blust is an Express-style web framework for **Blood**, a new language. Blood looks like Rust but
-is not Rust, and Blust looks like Express but is not Express. Do not guess: copy the patterns
+Blust is a tiny, fast web framework for **Blood**, a new language. Blood looks like Rust but
+is not Rust, and Blust may look like frameworks you know but has its own API. Do not guess: copy the patterns
 here and in `main.blood`, run the compiler, and fix what it says.
 
 ## Work loop

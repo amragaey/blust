@@ -219,9 +219,9 @@ for name in ["hello", "users", "greet", "server", "shell", "https"]:
 
 page("project/benchmarks", "Benchmarks", section("README.md", "Benchmarks"), order=1)
 page("project/compare", "Compare: Express, Axum, FastAPI", whole("docs/compare.md"),
-     "Blust vs Express, Axum and FastAPI: a fast Express alternative for Blood, with benchmarks and limits.", 0)
+     "Blust vs Express, Axum and FastAPI: benchmarks and limits for a tiny web framework in Blood.", 0)
 page("project/faq", "FAQ", whole("docs/faq.md"),
-     "Fast web framework for Blood, Express alternative, REST APIs, OpenAPI, CORS and JWT: answers about Blust.", 6)
+     "Fast web framework for Blood, REST APIs, OpenAPI, CORS and JWT: answers about Blust.", 6)
 page("project/express", "Coming from Express", section("README.md", "Coming from Express"), order=2)
 page("project/ai-agents", "Build with an AI agent", section("README.md", "Build with an AI agent")
      + f"\n\n## For tools\n\n- [llms.txt]({BASE}/llms.txt)\n- [llms-full.txt]({BASE}/llms-full.txt)\n\n"
@@ -242,8 +242,8 @@ for svg in (ROOT / "docs/assets").glob("*.svg"):
 (public / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}{BASE}/sitemap-index.xml\n")
 pages = [(s, t, b) for s, t, b in written if s != "index"]
 (public / "llms.txt").write_text(
-    "# Blust\n\n> A fast, tiny Express-style web framework for the Blood programming language (bloodlang), for REST and JSON APIs. "
-    "An Express alternative for Blood. Pre-alpha.\n\n## Docs\n\n"
+    "# Blust\n\n> A tiny, fast web framework for the Blood programming language (bloodlang), for REST and JSON APIs. "
+    "A small core and pluggable cells. Pre-alpha.\n\n## Docs\n\n"
     + "".join(f"- [{t}]({SITE}{BASE}/{s}/)\n" for s, t, _ in pages))
 (public / "llms-full.txt").write_text("\n\n".join(f"# {t}\n\n{b}" for _, t, b in pages) + "\n")
 print(f"{len(written)} pages")

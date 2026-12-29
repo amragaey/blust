@@ -5,12 +5,12 @@
 <h1 align="center">Routes go brrr.</h1>
 
 <p align="center">
-  <b>A stupidly tiny web framework for <a href="https://github.com/anomalyco/blood">Blood</a>.</b><br>
-  Looks like Express. Serves 2.4× the requests.
+  <b>The tiny, fast web framework for <a href="https://github.com/anomalyco/blood">Blood</a>.</b><br>
+  Just routes. Cells for the rest.
 </p>
 
-<p align="center">Blust is a fast HTTP web framework for the Blood programming language (Blood lang), for building REST and JSON APIs:<br>
-routing, middleware, routers, OpenAPI docs and optional cells.</p>
+<p align="center">Blust is a tiny, fast web framework for the Blood programming language (bloodlang), for HTTP and JSON APIs.<br>
+The core only routes; CORS, auth, sessions, TLS and the rest are cells you plug in.</p>
 
 <p align="center"><a href="https://github.com/amragaey/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/amragaey/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.26"><img alt="Blood 0.0.26" src="https://img.shields.io/badge/Blood-0.0.26-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
 
@@ -61,7 +61,7 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 On JSON that is **2.4× Express**, and a nose ahead of **Axum**, which has the better p99.
 
 **Reference machine:** Apple M4 Max, macOS 15.8.3, 2026-12-27. One core per server, 64
-keep-alive connections over loopback, logging off, median of 5 rounds. Two trivial routes: no
+keep-alive connections over loopback, logging off, median of 5 rounds, Blood 0.0.25. Two trivial routes: no
 database, TLS or large bodies, so your app will not behave like this. Hono ran on Node.
 
 Don't trust us, run it: `sh bench/build.sh && python3 -I bench/run.py`
@@ -69,7 +69,7 @@ Don't trust us, run it: `sh bench/build.sh && python3 -I bench/run.py`
 
 ## Features
 
-- **Express shape.** `app.get`, `app.use`, `res.json`, `res.next()`. You already know it.
+- **Familiar shape.** `app.get`, `app.use`, `res.json`, `res.next()`. Nothing to relearn.
 - **Native and small.** Compiles to one binary of under 1 MB. No runtime to install on the server.
 - **Auto docs.** One line, `app.docs("My API")`, gives you `/openapi.json` and `/docs`.
 - **Typed JSON.** `blust.body<T>(req)` hands you a `T` or nothing.
@@ -204,7 +204,7 @@ app.use(blust.cors.open)
 
 ## Compare and FAQ
 
-Looking for an Express alternative in Blood, or weighing Blust against Axum or FastAPI?
+Blust's routing is inspired by Express. Weighing it against Express, Axum or FastAPI?
 See [the comparison](docs/compare.md), [the FAQ](docs/faq.md) and [the roadmap](https://github.com/amragaey/blust/issues?q=is%3Aissue+label%3Aroadmap).
 
 ## Coming from Express
@@ -269,7 +269,7 @@ The full, compiled version is in [`examples/greet`](examples/greet/main.blood).
 
 ## Philosophy
 
-1. **Guessable beats clever.** If an Express user can't guess it, rename it.
+1. **Guessable beats clever.** If a web developer can't guess it, rename it.
 2. **Small enough to read.** A handful of files. Read the whole framework before lunch.
 3. **Nothing hidden.** State is an argument. Capabilities are declared. No magic globals.
 4. **Fast is a feature, proof is mandatory.** Every number ships with the script that made it.

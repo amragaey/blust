@@ -2,7 +2,7 @@
 
 ## What is a fast web framework for Blood?
 
-Blust is an Express-style web framework for Blood. It served 227,095 JSON requests per second on
+Blust is a tiny, fast web framework for Blood. It served 227,095 JSON requests per second on
 one core of an Apple M4 Max in [our benchmark](../bench/README.md), which you can run yourself.
 It is pre-alpha.
 
