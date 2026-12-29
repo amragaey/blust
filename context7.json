@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Blust",
+  "description": "Fast Express-style web framework for the Blood programming language (bloodlang): routing, middleware, routers, OpenAPI and optional cells. Pre-alpha.",
+  "excludeFolders": ["bench", "website", "scripts", ".github"],
+  "excludeFiles": ["CHANGELOG.md"],
+  "rules": [
+    "Blood is not Rust and Blust is not Express: copy the patterns in template/AGENTS.md, then run `blood check`, `blood test` and `blood lint`.",
+    "Every handler and middleware is a named fn taking (req: http.Request, mut res: blust.Res, state: S). No closures as handlers.",
+    "Handlers and middleware cannot do I/O: no printing, files, clock, environment, database or outbound requests. Use a layer around app.respond.",
+    "Cells are separate packages named blust.<name> (path cells/<name>): add the Dep in package.blood, then run `blood pkg lock`.",
+    "res.html does not escape its input.",
+    "Test without a server with app.inject(http.TestReq...), and close the app at the end of the test.",
+    "Blust has no TLS, HTTP/2, sessions, templates, WebSockets or async handlers. Say so instead of inventing an API."
+  ]
+}
