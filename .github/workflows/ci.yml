@@ -37,6 +37,19 @@ jobs:
           "$RUNNER_TEMP/hello" & pid=$!
           curl -sSf --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ | grep -q 'Hello, World!'
           kill -INT "$pid"
+      - name: Sessions work over a real socket, with a real clock
+        run: |
+          blood build --release login.main -o "$RUNNER_TEMP/login"
+          SESSION_SECRET=ci-only-obviously-fake-secret-000000 "$RUNNER_TEMP/login" & pid=$!
+          url=http://127.0.0.1:3000
+          curl -sSf --retry 20 --retry-connrefused --retry-delay 1 -D headers -X POST "$url/in/ada"
+          cookie=$(sed -n 's/^[Ss]et-[Cc]ookie: \([^;]*\).*/\1/p' headers)
+          test "$(curl -sSf -H "cookie: $cookie" "$url/me")" = ada
+          # The expiry is in the cookie. It must be about an hour from now, not an hour after 1970.
+          # The cookie is session=<hex of "expires|name">.<signature>.
+          expires=$(printf '%s' "${cookie#session=}" | cut -d. -f1 | xxd -r -p | cut -d'|' -f1)
+          test "$expires" -gt "$(date +%s)"
+          kill -TERM "$pid"
 
   site:
     runs-on: ubuntu-24.04

@@ -1,0 +1,9 @@
+Package {
+    name: "login"
+    entry: "login.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust.session", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}
