@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Security fix:** under `app.listen`, `res.now()` was always 0 (0.2.0 to 0.5.0). Signed-cookie
+  sessions never expired on the server, and `blust.jwt` rejected every token. Apps served through their
+  own layer were not affected. Sessions issued by the old code are now treated as expired.
 - Faster response headers: `res.set` and `res.header` compare names without allocating.
 
 ## 0.5.0 (2026-12-29)

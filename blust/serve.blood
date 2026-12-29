@@ -101,7 +101,9 @@ impl<S: ?Discard> http.Handler for App<S> {
     }
 }
 
-priv fn App.tick<S: ?Discard>(mut app: App<S>, date: [u8]) {
+/// `line` is the whole header line the server appends to replies: `Date: <date>\r\n`.
+priv fn App.tick<S: ?Discard>(mut app: App<S>, line: [u8]) {
+    let date: [u8] = if line.len() == 37u64 { line[6..35] } else { line }
     let text: str = match try std.text.from_utf8(date.to_vec()) {
         .Ok(t) => t,
         .Err(_) => "",
