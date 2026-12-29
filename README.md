@@ -72,6 +72,8 @@ Don't trust us, run it: `sh bench/build.sh && python3 -I bench/run.py`
 - **Familiar shape.** `app.get`, `app.use`, `res.json`, `res.next()`. Nothing to relearn.
 - **Native and small.** Compiles to one binary of under 1 MB. No runtime to install on the server.
 - **Auto docs.** One line, `app.docs("My API")`, gives you `/openapi.json` and `/docs`.
+- **Live updates.** The [`blust.sse` cell](docs/events.md) pushes server-sent events from ordinary
+  handlers.
 - **Typed JSON.** `blust.body<T>(req)` hands you a `T` or nothing.
 - **Tests without sockets.** `app.inject(request)` runs the whole pipeline in-process.
 - **Explicit state.** Every handler receives it as an argument. No globals.

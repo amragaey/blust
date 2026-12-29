@@ -1,0 +1,56 @@
+namespace events
+
+test "a subscriber is registered and a published message keeps its lines" {
+    let app = site()
+    let built: Option<()> = try app.build()
+    assert built is .Some
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, http.SseHub.Memory(http.SseHubConfig {}), Web(move app), blust.sse.Events } {
+        let follow = http.call_exchange(http.TestReq.get("/events"))
+        assert follow.status == 200
+
+        let conn = http.ConnId { slot: 7u32, gen: 1u32 }
+        assert http.SseHub.subscribe(conn, "messages")
+        let posted = http.call_exchange(http.TestReq.post("/messages").body_text("two\nlines 100%"))
+        assert posted.status == 202
+        assert posted.header("x-blust-publish") is .None
+        let sent = http.SseHub.drain_pending()
+        assert sent.len() >= 1u64
+        assert sent[sent.len() - 1u64].frame.data == "two\nlines 100%"
+    }
+}
+
+fn closed_door(req: http.Request, mut res: blust.Res, state: ()) {
+    blust.sse.subscribe(mut res, "messages")
+    res.status(401u16)
+}
+
+test "a refused request is answered normally and not subscribed" {
+    let app = blust.App.new(())
+    app.get("/events", closed_door)
+    let built: Option<()> = try app.build()
+    assert built is .Some
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, http.SseHub.Memory(http.SseHubConfig {}), Web(move app), blust.sse.Events } {
+        let res = http.call_exchange(http.TestReq.get("/events"))
+        assert res.status == 401
+        assert res.header("x-blust-subscribe") is .None
+        assert http.SseHub.subscriber_count("messages") == 0u64
+    }
+}
+
+fn odd(req: http.Request, mut res: blust.Res, state: ()) {
+    blust.sse.publish(mut res, "messages", "bell\x07")
+    res.status(202u16)
+}
+
+test "a message with another control character is dropped, not fatal" {
+    let app = blust.App.new(())
+    app.post("/odd", odd)
+    let built: Option<()> = try app.build()
+    assert built is .Some
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, http.SseHub.Memory(http.SseHubConfig {}), Web(move app), blust.sse.Events } {
+        let conn = http.ConnId { slot: 7u32, gen: 1u32 }
+        assert http.SseHub.subscribe(conn, "messages")
+        assert http.call_exchange(http.TestReq.post("/odd")).status == 202
+        assert http.SseHub.drain_pending().len() == 0u64
+    }
+}

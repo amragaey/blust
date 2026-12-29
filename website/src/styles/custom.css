@@ -112,7 +112,7 @@ html:not(.has-js) .needs-js { visibility: hidden; }
   background: var(--sl-color-accent); transform: rotate(var(--a)); transform-origin: 0 50%;
 }
 .cells-ring button {
-  position: absolute; left: 38.5cqw; top: 38.5cqw; width: 23cqw; height: 23cqw; padding: 0; border: 2px solid var(--sl-color-accent); border-radius: 50%; pointer-events: auto;
+  position: absolute; left: 39.5cqw; top: 39.5cqw; width: 21cqw; height: 21cqw; padding: 0; border: 2px solid var(--sl-color-accent); border-radius: 50%; pointer-events: auto;
   background: var(--sl-color-accent-low); color: var(--sl-color-white); font: 600 clamp(0.66rem, 3.4cqw, 0.9rem) var(--__sl-font-mono); white-space: nowrap; cursor: pointer;
   transform: rotate(var(--a)) translateX(32cqw) rotate(calc(-1 * var(--a)));
 }
@@ -124,7 +124,7 @@ html:not(.has-js) .needs-js { visibility: hidden; }
 .cells-ring button:hover { border-color: var(--sl-color-accent); }
 .cells-ring li:has([aria-pressed='false'])::before { transform: rotate(var(--a)) scaleX(0); }
 .cells-code .ec-line { max-height: 3.5em; }
-.cells-code pre { min-height: calc(13 * var(--ec-codeLineHt) * 1em + 2 * var(--ec-codePadBlk)); }
+.cells-code pre { min-height: calc(14 * var(--ec-codeLineHt) * 1em + 2 * var(--ec-codePadBlk)); }
 .cells-code .copy { display: none; } /* it would copy the unplugged lines too */
 .cells-code .ec-line.out { max-height: 0; visibility: hidden; opacity: 0; }
 .sl-markdown-content .cell-list {

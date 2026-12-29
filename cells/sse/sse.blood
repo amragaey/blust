@@ -1,0 +1,102 @@
+/// Server-sent events: handlers subscribe a client to a topic and publish to it.
+/// Put your app in a layer, then `blust.sse.listen(3000u16)?`.
+///
+/// ```blood
+/// fn events(req: http.Request, mut res: blust.Res, state: ()) {
+///     blust.sse.subscribe(mut res, "news")
+/// }
+///
+/// fn post(req: http.Request, mut res: blust.Res, state: ()) {
+///     blust.sse.publish(mut res, "news", "something happened")
+///     res.status(202u16)
+/// }
+/// ```
+///
+/// Events stay in one process's memory: with several processes, each reaches only its own clients.
+namespace blust.sse
+
+/// Keeps this request open and sends it every event published to `topic`. It only takes effect
+/// when the response status is 200, so a refusing middleware still refuses.
+pub fn subscribe(mut res: blust.Res, topic: str) {
+    res.set("x-blust-subscribe", encode(topic))
+}
+
+/// Sends `data` to everyone subscribed to `topic`, once the handler returns.
+pub fn publish(mut res: blust.Res, topic: str, data: str) {
+    res.append("x-blust-publish", "${encode(topic)} ${encode(data)}")
+}
+
+/// What `listen` provides in place of a plain HTTP exchange: it acts on the two calls above.
+pub layer blust.sse.Events: http.Exchange needs { http.App, http.SseHub } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        http.App.routes(mut b)?
+    }
+
+    fn handle(meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        let res = http.App.handle(mut req)
+        let kept: str = ""
+        let headers = http.ClientHeaders.new()
+        let topic: str = ""
+        for line in res.headers.split("\r\n") {
+            if line.starts_with("x-blust-publish: ") {
+                let fields = line["x-blust-publish: ".len..line.len].clone().split(" ")
+                let parts: Vec<str> = []
+                for field in fields { parts.push(decode(field)) }
+                if parts.len() == 2u64 {
+                    let _ = http.SseHub.publish(parts[0u64], http.SseFrame.data(parts[1u64].clone()))
+                }
+            } else if line.starts_with("x-blust-subscribe: ") {
+                topic = decode(line["x-blust-subscribe: ".len..line.len].clone())
+            } else if line != "" {
+                kept = "${kept}${line}\r\n"
+                let at = line.find(": ") ?? line.len
+                if at < line.len {
+                    headers.append(line[0u64..at].clone(), line[at + 2u64..line.len].clone()) ?? ()
+                }
+            }
+        }
+        if topic != "" && res.status == 200u16 && http.SseHub.subscribe(meta.conn_id, topic) {
+            http.Outcome.Sse { head: http.ResponseHead { status: 200u16, headers } }
+        } else {
+            res.headers = kept
+            http.Outcome.Reply(move res)
+        }
+    }
+}
+
+/// Serves the provided `http.App` layer with events on 127.0.0.1.
+/// The layer calls `blust.catch_all` in `routes` and `app.respond` in `handle`.
+///
+/// Ctrl-C stops the process at once, cutting open streams: Blood 0.0.26 cannot build the graceful
+/// version of this server (https://github.com/anomalyco/blood/issues/10445).
+pub fn listen(port: u16)
+    needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random }
+    fails { std.sys.IoError, http.RouteConflict }
+{
+    serve(port, http.ServeOptions {})?
+}
+
+/// Like `listen`, but on every interface.
+pub fn listen_all(port: u16)
+    needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random }
+    fails { std.sys.IoError, http.RouteConflict }
+{
+    serve(port, http.ServeOptions { addr: http.ANY_ADDR })?
+}
+
+priv fn serve(port: u16, options: http.ServeOptions)
+    needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Random }
+    fails { std.sys.IoError, http.RouteConflict }
+{
+    provide { blust.sse.Events, http.SseHub.Memory(http.SseHubConfig {}), http.Ticker.None, http.WorkerLane.None, http.PipeLane.None } {
+        http.serve_exchange(port, options)?
+    }
+}
+
+priv fn encode(text: str) -> str {
+    text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A").replace(" ", "%20").replace("\t", "%09")
+}
+
+priv fn decode(text: str) -> str {
+    text.replace("%09", "\t").replace("%20", " ").replace("%0A", "\n").replace("%0D", "\r").replace("%25", "%")
+}

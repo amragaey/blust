@@ -16,6 +16,10 @@ Yes. Blust has Express-style routing, middleware and routers, written in Blood.
 Create an app, add routes with `app.get` and `app.post`, send JSON with `res.json`, and call
 `app.listen`. [Install and write your first route](https://blust.dev/start/install/).
 
+## Does Blust support real-time updates?
+
+Server-sent events, with the [`blust.sse` cell](events.md) (from 0.5.0). No WebSockets yet.
+
 ## Does Blust generate OpenAPI?
 
 Yes: `app.docs` serves `/openapi.json` and a docs page from your routes. You add body schemas with

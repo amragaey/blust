@@ -25,4 +25,5 @@ docker run -p 8080:8080 -e ADMIN_TOKEN=change-me blust-server
 - **Logs, databases, outbound calls:** do them in your own layer around `app.respond`, as in
   [`examples/shell`](../examples/shell). Put a slow call there with care: one core serves one
   request at a time.
+- **Server-sent events:** run one process, and see [behind a proxy](events.md#behind-a-proxy).
 - **Rate limits:** `blust.ratelimit` is one bucket for the whole process, not per client.
