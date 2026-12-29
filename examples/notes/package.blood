@@ -1,0 +1,10 @@
+Package {
+    name: "notes"
+    entry: "notes.main"
+    deps: [
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust.cors", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust.helmet", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}
