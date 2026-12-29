@@ -22,7 +22,7 @@ docker run -p 8080:8080 -e ADMIN_TOKEN=change-me blust-server
   state and its own rate-limit bucket.
 - **Secrets:** read them from the environment in `main` and keep them in your state.
 - **Limits:** request size and timeouts are the defaults of Blood's `http` package.
-- **Logs, databases, outbound calls:** do them in your own layer around `app.respond`, as in
-  [`examples/shell`](../examples/shell). Put a slow call there with care: one core serves one
-  request at a time.
+- **Logs, databases, outbound calls:** use [named routes](services.md), as in
+  [`examples/shell`](../examples/shell), and log in your layer. Make slow calls with care: one
+  core serves one request at a time.
 - **Rate limits:** `blust.ratelimit` is one bucket for the whole process, not per client.

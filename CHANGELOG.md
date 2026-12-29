@@ -3,7 +3,7 @@
 ## 0.5.0 (unreleased)
 
 - `blust.Named`: routes named by your own `enum`, whose work may use databases, files and clocks.
-- `examples/shell` uses it.
+- `examples/shell` uses it, and the agent guide teaches it.
 
 ## 0.4.0 (2026-12-29)
 

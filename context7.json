@@ -7,7 +7,7 @@
   "rules": [
     "Blood is not Rust, and Blust has its own API: copy the patterns in template/AGENTS.md, then run `blood check`, `blood test` and `blood lint`.",
     "Every handler and middleware is a named fn taking (req: http.Request, mut res: blust.Res, state: S). No closures as handlers.",
-    "Handlers and middleware cannot do I/O: no printing, files, clock, environment, database or outbound requests. Use a layer around app.respond.",
+    "Handlers and middleware cannot do I/O: no printing, files, clock, environment, database or outbound requests. For a database, file or clock, use blust.Named: register named.on(method, path, value) with your own enum and do the work in named.respond(req) { route, req, res => } inside your own http.App layer.",
     "Cells are separate packages named blust.<name> (path cells/<name>): add the Dep in package.blood, then run `blood pkg lock`.",
     "res.html does not escape its input.",
     "Test without a server with app.inject(http.TestReq...), and close the app at the end of the test.",

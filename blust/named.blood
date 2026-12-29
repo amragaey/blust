@@ -21,3 +21,9 @@ pub fn Named.on<S: ?Discard, R>(mut named: Named<S, R>, method: http.Method, pat
     named.app.routes.push(Route { method, pattern: braces(path), handler: { _req, res, _state => res.status(500u16) }, slot: .Some(slot) })
     named.values.push(move route)
 }
+
+/// Closes the app and hands back the state, as `App.close` does.
+pub fn Named.close<S: ?Discard, R>(move named: Named<S, R>) -> S {
+    let Named { app, values: _ } = move named
+    app.close()
+}
