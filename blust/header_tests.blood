@@ -1,0 +1,17 @@
+namespace blust
+
+fn twice(req: http.Request, mut res: Res, state: ()) {
+    res.set("X-Name", "first")
+    res.set("x-name", "second")
+    res.set("x-other", res.header("X-NAME"))
+    res.send("ok")
+}
+
+test "header names match regardless of case, and set replaces" {
+    let app = App.new(())
+    app.get("/", twice)
+    let response = app.inject(http.TestReq.get("/"))
+    assert response.header("x-name") == .Some("second")
+    assert response.header("x-other") == .Some("second")
+    app.close()
+}

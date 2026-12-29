@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Faster response headers: `res.set` and `res.header` compare names without allocating.
+
 ## 0.5.0 (2026-12-29)
 
 - `blust.sse`: server-sent events. Handlers subscribe and publish.
