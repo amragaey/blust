@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-29)
 
 - `blust.sse`: server-sent events. Handlers subscribe and publish.
 

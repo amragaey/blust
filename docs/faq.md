@@ -18,7 +18,7 @@ Create an app, add routes with `app.get` and `app.post`, send JSON with `res.jso
 
 ## Does Blust support real-time updates?
 
-Server-sent events, with the [`blust.sse` cell](events.md) (from 0.5.0). No WebSockets yet.
+Server-sent events, with the [`blust.sse` cell](events.md) (0.5.0 or later). No WebSockets yet.
 
 ## Does Blust generate OpenAPI?
 
