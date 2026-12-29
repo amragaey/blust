@@ -98,7 +98,7 @@ Package {
     entry: "myapp.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "blust", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.3.1", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.3.2", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     grants: [
         Grant { via: ["http", "schedule"], caps: [.Clock] }
