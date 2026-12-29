@@ -1,44 +1,61 @@
-/// A database and an access log: the I/O lives in a layer around the Blust app.
+/// A database, a clock and a log: named routes do their I/O in a closure.
 namespace shell
 
+@derive(std.Json) struct Note { id: i64, text: str }
+@derive(std.Json) struct NewNote { text: str }
+enum Route { Add, Read }
+
 fn home(req: http.Request, mut res: blust.Res, state: ()) {
-    res.send("POST /notes to add a note, GET /notes to count them\n")
+    res.send("POST /notes with {\"text\": ...} to add one, GET /notes/:id to read it\n")
 }
 
-fn site() -> blust.App<()> {
-    let app = blust.App.new(())
-    app.get("/", home)
-    let _built: Option<()> = try app.build()
-    app
+fn site() -> blust.Named<(), Route> {
+    let named: blust.Named<(), Route> = blust.Named.new(blust.App.new(()))
+    named.app.get("/", home)
+    named.on(.Post, "/notes", .Add)
+    named.on(.Get, "/notes/:id", .Read)
+    let _built: Option<()> = try named.app.build()
+    named
 }
 
-layer Shell(move app: blust.App<()>, database: str): http.App needs { std.sys.Clock, std.sys.Fs, std.sys.Stdio } {
+layer Shell(move app: blust.Named<(), Route>, database: str): http.App needs { std.sys.Clock, std.sys.Fs, std.sys.Stdio } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         blust.catch_all(mut b)?
     }
 
     fn handle(mut req: http.Request) -> http.Response {
-        let started = std.perf.now_ns()
-        let path = blust.path(req)
-        let res = if path == "/notes" {
-            let count: Option<str> = try notes(database, req.head.method == .Post)
-            if count is .Some(n) { http.Response.ok(n) } else { http.Response.status(500u16) }
-        } else {
-            app.respond(mut req)
+        let res = app.respond(mut req) { route, req, res =>
+            let done: Option<()> = try notes(database, route, req, mut res)
+            if done is .None { res.status(500u16) }
         }
-        std.sys.Stdio.eprintln("${res.status} ${path} ${(std.perf.now_ns() - started) / 1000u64}us")
+        std.sys.Stdio.eprintln("${res.status} ${blust.path(req)}")
         res
     }
 }
 
-fn notes(database: str, add: bool) -> str needs { std.sys.Fs } fails { bsqlite.Error } {
+fn notes(database: str, route: Route, req: http.Request, mut res: blust.Res) needs { std.sys.Fs } fails { bsqlite.Error } {
     let db = bsqlite.Database.open_rw(database)?
     defer db.close()
-    let _ = db.exec("create table if not exists notes (id integer primary key)")?
-    if add { let _ = db.exec("insert into notes default values")? }
-    let rows = db.query("select count(*) from notes")?
-    let n = if rows.cell(0u64, 0u64) is .Some(cell) { cell.as_i64() ?? 0 } else { 0 }
-    "${n}\n"
+    let _ = db.exec("create table if not exists notes (id integer primary key, text text not null)")?
+    match route {
+        .Add => {
+            if blust.body<NewNote>(req) is .Some(note) {
+                let _ = db.exec_params("insert into notes (text) values (?)", [bsqlite.OwnedVal.text(note.text)])?
+                res.status(201u16)
+            } else {
+                res.status(422u16)
+            }
+        }
+        .Read => {
+            let id = std.num.parse_i64(blust.param(req, "id")) ?? 0
+            let rows = db.query_params("select id, text from notes where id = ?", [bsqlite.OwnedVal.Int(id)])?
+            if rows.cell(0u64, 1u64) is .Some(cell) {
+                res.json(Note { id, text: (cell.as_str() ?? "").clone() })
+            } else {
+                res.status(404u16)
+            }
+        }
+    }
 }
 
 pub fn main() fails { std.sys.IoError, http.RouteConflict } {

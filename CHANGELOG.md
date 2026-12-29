@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+- `blust.Named`: routes named by your own `enum`, whose work may use databases, files and clocks.
+- `examples/shell` uses it, and the agent guide teaches it.
+
 ## 0.4.0 (2026-12-29)
 
 - `blust.tls`: HTTPS (TLS 1.3, HTTP/1.1) around any `http.App` layer.

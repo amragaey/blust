@@ -8,7 +8,7 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 | Codecs | Serialization and parsing | functions you call in a handler | [form](../cells/form) |
 | Plugins | Extra capabilities | routes or middleware | [files](../cells/files), [session](../cells/session) |
 | Transport | How requests arrive | `main`, around your layer | [tls](../cells/tls) |
-| Connectors | External services and databases | your own layer around `app.respond` | [example](../examples/shell) |
+| Connectors | External services and databases | [named routes](services.md), served from your layer | [example](../examples/shell) |
 
 ## Add one
 

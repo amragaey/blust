@@ -17,7 +17,7 @@ SITE = os.environ.get("SITE_URL", "https://blust.dev")
 # Links between repository files that have a page of their own.
 PAGES = {
     "docs/cells.md": "cells/overview", "docs/writing-cells.md": "cells/write-a-cell", "docs/production.md": "production/deploy",
-    "docs/limitations.md": "production/limitations", "template/AGENTS.md": "project/ai-agents", "docs/compare.md": "project/compare", "examples/https": "examples/https", "docs/faq.md": "project/faq",
+    "docs/limitations.md": "production/limitations", "template/AGENTS.md": "project/ai-agents", "docs/compare.md": "project/compare", "docs/services.md": "guide/services", "examples/https": "examples/https", "docs/faq.md": "project/faq",
     "CONTRIBUTING.md": "project/contributing", "SECURITY.md": "production/security",
     "examples/shell": "examples/shell", "examples/server": "examples/server",
     **{f"cells/{p.name}": f"cells/{p.name}" for p in (ROOT / "cells").iterdir()},
@@ -195,7 +195,7 @@ for slug, title, files in [
     ("router", "Router", ["blust/router.blood"]),
     ("request", "Request", ["blust/request.blood"]),
     ("response", "Response", ["blust/response.blood"]),
-    ("serving", "Serving, layers and testing", ["blust/serve.blood", "blust/layer.blood"]),
+    ("serving", "Serving, layers and testing", ["blust/serve.blood", "blust/layer.blood", "blust/named.blood"]),
 ]:
     page(f"reference/{slug}", title, reference(files), f"Public API: {title}.")
 
@@ -203,6 +203,7 @@ page("recipes/database", "Database and other I/O", section("template/AGENTS.md",
 page("recipes/small-things", "Small things you will need", section("template/AGENTS.md", "Small things you will need"))
 page("recipes/rules", "Rules that are easy to break", section("template/AGENTS.md", "Rules that are easy to break"))
 
+page("guide/services", "Databases and other services", whole("docs/services.md"), "Use databases, files and clocks from Blust routes.", 9)
 page("production/deploy", "Deploying", whole("docs/production.md"), order=1)
 page("production/docker", "Docker", "The starter template ships this Dockerfile.\n\n"
      + code("template/Dockerfile", "dockerfile"), order=2)

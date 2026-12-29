@@ -148,60 +148,64 @@ fn admin_only(req: http.Request, mut res: blust.Res, state: State) {
 }
 ```
 
-## Databases, files, logging: a layer
+## Databases, files, logging: named routes
 
-Handlers cannot do I/O, so a layer around the app does it. The app still routes and guards the
-request; the layer fills in the body afterwards. Add to `package.blood`:
-`Dep { name: "bsqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] }`. In `site()` add
-`app.get("/messages", messages)` and `app.post("/messages", messages)`, then replace `main`:
+Handlers cannot do I/O. A **named route** can: you give the path a value of your own `enum`, and
+do its work in a closure inside your own layer, where the database is allowed. Add to the `deps`
+in `package.blood`: `Dep { name: "bsqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] }`. Add
+this below `site()` and replace `main`:
 
 ```blood
-/// Only guards the route. The layer fills in the body after every middleware has passed.
-fn messages(req: http.Request, mut res: blust.Res, state: State) {
-    res.send("")
+enum Route { Save, Count }
+
+/// `site()` with its routes and middleware, plus the routes that use the database.
+fn api() -> blust.Named<State, Route> {
+    let named: blust.Named<State, Route> = blust.Named.new(site())
+    named.on(.Post, "/messages", .Save)
+    named.on(.Get, "/messages", .Count)
+    named
 }
 
-/// Database work. POST saves the request body; both methods return how many are stored.
-fn count_messages(file: str, req: http.Request) -> str needs { std.sys.Fs } fails { bsqlite.Error } {
+fn messages(file: str, route: Route, req: http.Request, mut res: blust.Res) needs { std.sys.Fs } fails { bsqlite.Error } {
     let db = bsqlite.Database.open_rw(file)?
     defer bsqlite.Database.close(move db)
     let _ = db.exec("create table if not exists messages (body text not null)")?
-    if req.head.method == .Post {
-        let text: str = match try std.text.from_utf8(req.body_bytes().to_vec()) {
-            .Ok(t) => t,
-            .Err(_) => "",
+    match route {
+        .Save => {
+            let text: str = match try std.text.from_utf8(req.body_bytes().to_vec()) {
+                .Ok(t) => t,
+                .Err(_) => "",
+            }
+            let params: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(text)]
+            let _ = db.exec_params("insert into messages values (?)", params.view_of())?
+            res.status(201u16)
         }
-        let params: Vec<bsqlite.OwnedVal> = [bsqlite.OwnedVal.text(text)]
-        let _ = db.exec_params("insert into messages values (?)", params.view_of())?
+        .Count => {
+            let rows = db.query("select count(*) from messages")?
+            let n = if rows.cell(0u64, 0u64) is .Some(cell) { cell.as_i64() ?? 0 } else { 0 }
+            res.send("${n}\n")
+        }
     }
-    let rows = db.query("select count(*) from messages")?
-    let n = if rows.cell(0u64, 0u64) is .Some(cell) { cell.as_i64() ?? 0 } else { 0 }
-    "${n}\n"
 }
 
-fn shut_down(move app: blust.App<State>) {
-    app.close().close()
+fn shut_down(move named: blust.Named<State, Route>) {
+    named.close().close()
 }
 
-layer Db(move app: blust.App<State>, move file: str): http.App needs { std.sys.Clock, std.sys.Fs, std.sys.Stdio } {
-    defer shut_down(move app)   // required: the layer owns the app
+layer Db(move named: blust.Named<State, Route>, move file: str): http.App needs { std.sys.Clock, std.sys.Fs, std.sys.Stdio } {
+    defer shut_down(move named)   // required: the layer owns the app
 
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         blust.catch_all(mut b)?
     }
 
     fn handle(mut req: http.Request) -> http.Response {
-        let res = app.respond(mut req)
-        // 401, 404, 429 and so on go out as they are.
-        if blust.path(req) != "/messages" || res.status != 200 { return res }
-        let found: Option<str> = try count_messages(file, req)
-        if found is .Some(text) {
-            let out = res
-            out.body = .Text(text)
-            out
-        } else {
-            std.sys.Stdio.eprintln("database error")
-            http.Response.status(500u16)
+        named.respond(mut req) { route, req, res =>
+            let done: Option<()> = try messages(file, route, req, mut res)
+            if done is .None {
+                std.sys.Stdio.eprintln("database error")
+                res.status(500u16)
+            }
         }
     }
 }
@@ -210,13 +214,13 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
     provide { std.sys.Host } {
         let port = std.num.parse_u16(std.sys.Env.var_non_empty("PORT") ?? "3000") ?? 3000u16
         let file = std.sys.Env.var_non_empty("DB_PATH") ?? "app.db"
-        let app = site()
-        let built: Option<()> = try app.build()
+        let named = api()
+        let built: Option<()> = try named.app.build()
         if built is .None {
-            shut_down(move app)
+            shut_down(move named)
             return
         }
-        provide { Db(move app, move file) } {
+        provide { Db(move named, move file) } {
             let options = http.ServeOptions { addr: http.ANY_ADDR }
             http.serve_with(port, options, |_ms: u64| -> http.TickAction { http.TickAction.Continue })?
         }
@@ -224,12 +228,15 @@ pub fn main() fails { std.sys.IoError, http.RouteConflict } {
 }
 ```
 
-Log requests in `handle` with `std.sys.Stdio.eprintln`. Keep it this shape: a `return`, a `try` on
-one function that does the fallible work, and `defer shut_down(move app)`. Other ways of writing
-a layer often fail to compile. The `pg` and `redis` packages ship with Blood too.
+Middleware and `app.after` run around named routes too: a refused request never reaches your
+closure. `app.listen` cannot serve named routes; use your own layer, as above. Log with
+`std.sys.Stdio.eprintln` in `handle`. Keep this shape: one function per job that does the
+fallible work, `try` on it in the closure, and `defer shut_down(move named)`. Other ways of
+writing a layer often fail to compile. The `pg` and `redis` packages ship with Blood too.
 
-`app.inject` skips layers. Test the function that does the database work, with a file in a
-temporary directory: `let dir = std.r#test.TempDir.new()?` followed by
+Test a named route without a server with `named.inject(request) { route, req, res => ... }`, or
+test the function that does the database work, with a file in a temporary directory:
+`let dir = std.r#test.TempDir.new()?` followed by
 `defer std.r#test.TempDir.close_quiet(move dir)`, inside `provide { std.sys.Host }`.
 
 In Docker the server runs as `nobody` and can write only to `/data`: set `DB_PATH=/data/app.db`

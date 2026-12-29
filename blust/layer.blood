@@ -9,11 +9,20 @@ pub fn App.build<S: ?Discard>(mut app: App<S>) fails { http.RouteConflict } {
 
 /// Runs the whole Blust pipeline for one request. Needs `build` first.
 pub fn App.respond<S: ?Discard>(app: App<S>, mut req: http.Request) -> http.Response needs { std.sys.Clock } {
+    respond_to(app, mut req) { _slot, _req, res => res.status(500u16) }
+}
+
+priv fn respond_to<S: ?Discard>(app: App<S>, mut req: http.Request, named: (u64, http.Request, mut Res) -> ()) -> http.Response needs { std.sys.Clock } {
     if app.router is .Some(router) {
-        answer(app, router, mut req, std.time.wall_ns() / 1_000_000_000)
+        answer(app, router, mut req, std.time.wall_ns() / 1_000_000_000, named)
     } else {
         http.Response.text(500u16, "call app.build() before app.respond")
     }
+}
+
+/// Runs the whole pipeline for one request. Needs `named.app.build()` first.
+pub fn Named.respond<S: ?Discard, R>(named: Named<S, R>, mut req: http.Request, run: (R, http.Request, mut Res) -> ()) -> http.Response needs { std.sys.Clock } {
+    respond_to(named.app, mut req) { slot, req, res => run(named.values[slot], req, mut res) }
 }
 
 /// Call from the layer's `routes`, so that every request reaches its `handle`.

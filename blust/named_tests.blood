@@ -1,0 +1,38 @@
+namespace blust
+
+priv enum Probe { Read, List }
+
+priv fn mark(req: http.Request, mut res: Res, state: ()) {
+    res.set("x-before", "yes")
+    res.next()
+}
+
+priv fn probe() -> Named<(), Probe> {
+    let named: Named<(), Probe> = Named.new(App.new(()))
+    named.app.use(mark)
+    named.on(.Get, "/notes/:id", .Read)
+    named.on(.Get, "/notes", .List)
+    named
+}
+
+test "a named route reaches the closure with its value and parameter, and may use the clock" {
+    let named = probe()
+    provide { std.sys.Clock.Fixed } {
+        let res = named.inject(http.TestReq.get("/notes/7")) { route, req, res =>
+            match route {
+                .Read => res.send("read ${param(req, "id")} ${std.sys.Clock.now()}"),
+                .List => res.send("list"),
+            }
+        }
+        assert res.status == 200
+        assert res.header("x-before") == .Some("yes")
+        assert text(res) == "read 7 0"
+    }
+    named.app.close()
+}
+
+test "a named route served without its closure is a server error" {
+    let named = probe()
+    assert named.app.inject(http.TestReq.get("/notes")).status == 500
+    named.app.close()
+}

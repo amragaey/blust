@@ -9,7 +9,7 @@ priv fn compile<S: ?Discard>(app: App<S>) -> http.Router fails { http.RouteConfl
 }
 
 /// Matches the request, runs middleware and the handler, and returns the response.
-priv fn answer<S: ?Discard>(app: App<S>, router: http.Router, mut req: http.Request, now: i64) -> http.Response {
+priv fn answer<S: ?Discard>(app: App<S>, router: http.Router, mut req: http.Request, now: i64, named: (u64, http.Request, mut Res) -> ()) -> http.Response {
     let spans: [http.ParamSpan; 16] = [http.ParamSpan { off: 0u32, len: 0u32 }; 16]
     let res = Res.new()
     res.now = now
@@ -68,8 +68,12 @@ priv fn answer<S: ?Discard>(app: App<S>, router: http.Router, mut req: http.Requ
     } else if app.title != "" && req.pattern == "/docs" {
         res.html(docs_page(app))
     } else {
-        let run = app.routes[route].handler
-        run(req, mut res, app.state)
+        if app.routes[route].slot is .Some(slot) {
+            named(slot, req, mut res)
+        } else {
+            let run = app.routes[route].handler
+            run(req, mut res, app.state)
+        }
     }
 
     for i in 0..app.hooks.len() {
@@ -91,7 +95,7 @@ impl<S: ?Discard> http.Handler for App<S> {
         let req = http.Request.from_wire(wire, move buffer)
         let res = if app.router is .Some(router) {
             app.tick(date)
-            answer(app, router, mut req, app.now)
+            answer(app, router, mut req, app.now) { _slot, _req, res => res.status(500u16) }
         } else {
             http.Response.status(503u16)
         }
@@ -158,6 +162,10 @@ priv fn App.serve<S: ?Discard>(mut app: App<S>, move listener: std.os.Fd)
 /// It never fails, so a test cannot return early while still holding the app. A route
 /// conflict or an unsendable request comes back as a 500 that says so.
 pub fn App.inject<S: ?Discard>(app: App<S>, request: http.TestReq) -> http.Response {
+    deliver(app, request) { _slot, _req, res => res.status(500u16) }
+}
+
+priv fn deliver<S: ?Discard>(app: App<S>, request: http.TestReq, named: (u64, http.Request, mut Res) -> ()) -> http.Response {
     let router = match try compile(app) {
         .Ok(router) => router,
         .Err(_) => return http.Response.text(500u16, "route conflict"),
@@ -174,10 +182,15 @@ pub fn App.inject<S: ?Discard>(app: App<S>, request: http.TestReq) -> http.Respo
             let req = http.Request.from_wire(wire, move rx)
             // Tests set the clock by sending a `date` header.
             let now = unix_seconds(req.header("date") ?? "")
-            answer(app, router, mut req, now)
+            answer(app, router, mut req, now, named)
         }
         _ => http.Response.status(400u16),
     }
+}
+
+/// `respond` for tests, without a server.
+pub fn Named.inject<S: ?Discard, R>(named: Named<S, R>, request: http.TestReq, run: (R, http.Request, mut Res) -> ()) -> http.Response {
+    deliver(named.app, request) { slot, req, res => run(named.values[slot], req, mut res) }
 }
 
 /// The text of a response built by a handler, for tests.

@@ -1,7 +1,8 @@
 # Known limits
 
 - **Handlers can't use host services:** no logging, clock, files, outbound network or database
-  inside a handler. Do that work in your own layer around `app.respond`.
+  inside a handler. Do that work in your own layer around `app.respond`, or in
+  [named routes](services.md) (from 0.5.0).
 - No per-router middleware, templates, server-side sessions, WebSockets or async handlers.
   `blust.session` keeps a session in a signed cookie.
 - `blust.files` serves what your state holds in memory, not a directory on disk.

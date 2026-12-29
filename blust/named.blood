@@ -1,0 +1,29 @@
+/// Routes whose work is done in a closure written where the request is served, so that it may
+/// use databases, files, logging, clocks and outbound calls. Handlers cannot.
+///
+/// The routes are values of your own `enum`, so the compiler checks that your `match` covers them.
+namespace blust
+
+/// An app together with routes named by values of `R`.
+pub struct Named<S, R> {
+    pub app: App<S>,
+    priv values: Vec<R>,
+}
+
+/// Wraps an app. Register ordinary routes and middleware on `named.app`.
+pub fn Named.new<S: ?Discard, R>(move app: App<S>) -> Named<S, R> {
+    Named { app, values: [] }
+}
+
+/// Adds a route that `respond` hands to your closure as `route`.
+pub fn Named.on<S: ?Discard, R>(mut named: Named<S, R>, method: http.Method, path: str, move route: R) {
+    let slot = named.values.len()
+    named.app.routes.push(Route { method, pattern: braces(path), handler: { _req, res, _state => res.status(500u16) }, slot: .Some(slot) })
+    named.values.push(move route)
+}
+
+/// Closes the app and hands back the state, as `App.close` does.
+pub fn Named.close<S: ?Discard, R>(move named: Named<S, R>) -> S {
+    let Named { app, values: _ } = move named
+    app.close()
+}
