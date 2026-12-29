@@ -12,7 +12,7 @@
 <p align="center">Blust is a fast HTTP web framework for the Blood programming language (Blood lang), for building REST and JSON APIs:<br>
 routing, middleware, routers, OpenAPI docs and optional cells.</p>
 
-<p align="center"><a href="https://github.com/amragaey/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/amragaey/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.25"><img alt="Blood 0.0.25" src="https://img.shields.io/badge/Blood-0.0.25-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
+<p align="center"><a href="https://github.com/amragaey/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/amragaey/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.26"><img alt="Blood 0.0.26" src="https://img.shields.io/badge/Blood-0.0.26-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
 
 <p align="center"><a href="https://blust.dev/"><b>Docs</b></a> · <a href="#quickstart">Quickstart</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#features">Features</a> · <a href="#api">API</a> · <a href="#cells">Cells</a> · <a href="#coming-from-express">From Express</a> · <a href="#philosophy">Philosophy</a> · <a href="#contributing">Contributing</a></p>
 
@@ -98,7 +98,7 @@ Package {
     entry: "myapp.main"
     deps: [
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "blust", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.3.2", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "blust", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.4.0", path: "blust" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     grants: [
         Grant { via: ["http", "schedule"], caps: [.Clock] }
