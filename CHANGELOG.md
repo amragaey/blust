@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 (2026-12-29)
+
+- Built and tested on Blood 0.0.26. No changes to the library code.
+- Blood 0.0.26 rejects undeclared packages: add `Dep { name: "html", source: .Blood }` if you call `html.escape_text`.
+- Upgrading: run `blood pkg update` to refresh your `package.lock`.
+- Benchmarks were not rerun; the published numbers are from Blood 0.0.25.
+- Fixed: the starter template's Docker image now listens on 8080, the port its instructions publish.
+- A guide to writing cells, API doc comments and the website at blust.dev.
+
 ## 0.3.1 (2026-12-27)
 
 - Built and tested on Blood 0.0.25. No code changes.

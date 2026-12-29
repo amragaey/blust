@@ -2,6 +2,7 @@ Package {
     name: "guide"
     entry: "guide.main"
     deps: [
+        Dep { name: "html", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "blust", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "blust.helmet", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
