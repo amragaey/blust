@@ -1,0 +1,50 @@
+/// Signing in with a signed-cookie session. It trusts any name, so add a real password check.
+///
+/// `SESSION_SECRET=$(openssl rand -hex 32) blood run`
+namespace login
+
+struct Site { secret: str }
+
+impl blust.session.Keys for Site {
+    fn session_secret(state: Self) -> str { state.secret.clone() }
+}
+
+fn sign_in(req: http.Request, mut res: blust.Res, state: Site) {
+    if blust.session.start(mut res, state, blust.param(req, "name"), 3600u64) {
+        res.send("signed in")
+    } else {
+        res.status(500u16)
+        res.send("set SESSION_SECRET to at least 32 characters")
+    }
+}
+
+fn me(req: http.Request, mut res: blust.Res, state: Site) {
+    if blust.session.read(req, res, state) is .Some(name) {
+        res.send(name)
+    } else {
+        res.status(401u16)
+        res.send("signed out")
+    }
+}
+
+fn sign_out(req: http.Request, mut res: blust.Res, state: Site) {
+    blust.session.end(mut res)
+    res.send("signed out")
+}
+
+fn site(secret: str) -> blust.App<Site> {
+    let app = blust.App.new(Site { secret: secret.clone() })
+    app.post("/in/:name", sign_in)
+    app.get("/me", me)
+    app.post("/out", sign_out)
+    app
+}
+
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let app = site(std.sys.Env.var_non_empty("SESSION_SECRET") ?? "")
+        let served: Option<()> = try app.listen(3000u16)
+        let _ = app.close()
+        if served is .None { std.sys.Stdio.eprintln("could not listen") }
+    }
+}

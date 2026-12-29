@@ -1,0 +1,12 @@
+namespace login
+
+test "a signed-in visitor is recognised" {
+    let app = site("an-obviously-fake-secret-for-tests-only")
+    let date = "Thu, 01 Jan 2026 00:00:00 GMT"
+    let signed_in = app.inject(http.TestReq.post("/in/ada").header("date", date))
+    let cookie = signed_in.header("set-cookie") ?? ""
+    let pair = cookie[0u64..cookie.find(";") ?? cookie.len].clone()
+    assert blust.text(app.inject(http.TestReq.get("/me").header("date", date).header("cookie", pair))) == "ada"
+    assert app.inject(http.TestReq.get("/me").header("date", date)).status == 401
+    let _ = app.close()
+}
