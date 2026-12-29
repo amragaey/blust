@@ -1,3 +1,5 @@
+[![BloodPkg](https://bloodpkg.org/badge/amragaey/blust.svg)](https://bloodpkg.org/pkg/amragaey/blust/)
+
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg"><img alt="Blust" src="docs/assets/logo-light.svg" width="380"></picture>
 </p>
