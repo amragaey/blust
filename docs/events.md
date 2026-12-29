@@ -1,6 +1,6 @@
 # Server-sent events
 
-Needs Blust 0.5.0, which is not released yet.
+Needs Blust 0.5.0 or later.
 
 Server-sent events keep a request open and push messages to the client, one way, over plain HTTP.
 Browsers read them with `EventSource`. Use them for notifications, progress and live feeds. The
