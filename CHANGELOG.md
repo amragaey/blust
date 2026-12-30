@@ -5,11 +5,14 @@
 - Built and tested on Blood 0.0.27. Root `Grant` entries now carry `source: .Blood`. `blust.tls`
   takes `tls.Server` and needs a `tls.Tls` layer at `main`. `blust.jwt` still runs as middleware:
   it checks HS256 with `std.crypto` because handlers cannot declare `needs { crypto.Crypto }`.
-- Faster `app.listen` with pipelined requests (about 3-4%): only the current request is copied, and the
-  date is parsed once a second. `req.rx` no longer holds the requests that follow.
+
+## 0.5.1 (2026-12-30)
+
 - **Security fix:** under `app.listen`, `res.now()` was always 0 (0.2.0 to 0.5.0). Signed-cookie
   sessions never expired on the server, and `blust.jwt` rejected every token. Apps served through their
   own layer were not affected. Sessions issued by the old code are now treated as expired.
+- Faster `app.listen` with pipelined requests (about 3-4%): only the current request is copied, and the
+  date is parsed once a second. `req.rx` no longer holds the requests that follow.
 - Faster response headers: `res.set` and `res.header` compare names without allocating.
 
 ## 0.5.0 (2026-12-29)

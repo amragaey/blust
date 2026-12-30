@@ -15,7 +15,7 @@ client B   POST /messages -> handler: publish(res, "messages", text)
 ## Add it
 
 ```blood title="package.blood, in deps"
-Dep { name: "blust.sse", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.5.0", path: "cells/sse" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+Dep { name: "blust.sse", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.5.1", path: "cells/sse" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
 ```
 
 ## A complete program
