@@ -1,6 +1,6 @@
 # My Blust app
 
-Needs [Blood v0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26).
+Needs [Blood v0.0.27](https://github.com/anomalyco/blood/releases/tag/v0.0.27).
 
 ```sh
 blood pkg lock && blood test && blood run

@@ -99,7 +99,7 @@ events.onmessage = (message) => console.log(message.data)
 
 - **One process.** Subscribers live in memory. With several processes, a message reaches only the
   clients of the process that published it.
-- **Stopping.** Ctrl-C ends the process at once and cuts open streams. Blood 0.0.26 cannot build the
+- **Stopping.** Ctrl-C ends the process at once and cuts open streams. Blood 0.0.27 cannot build the
   graceful version of this server ([blood#10445](https://github.com/anomalyco/blood/issues/10445)).
 - **Not with `blust.tls`.** `blust.sse.listen` and `blust.tls.listen` are both ways of serving the
   app, and you call one. For HTTPS, use a proxy.

@@ -76,7 +76,7 @@ res.html("<h1>Thank you, ${html.escape_text(name)}</h1>")
    when the state owns a mutex.
 9. **`caps` in `package.blood`:** `http`, `blust` and every `blust.*` cell need the full list, as in
    this template, and `http` needs the `grants` block. `html`, `jwt` and `ratelimit` take **no**
-   `caps`. `bsqlite` takes `[.Clock, .Fs, .Stdio]`.
+   `caps`. `bsqlite` takes `[.Clock, .Fs, .Random, .Stdio]`.
 
 ## Test without a server
 
@@ -105,7 +105,7 @@ Add a `Dep` like the ones in `package.blood`, with `path: "cells/<name>"`, then 
 | `blust.compress` | `app.after(blust.compress.gzip)` |
 | `blust.sse` | server-sent events: `blust.sse.subscribe(mut res, topic)`, `publish(mut res, topic, data)`, served by `blust.sse.listen` around your layer; see below |
 | `blust.session` | implement `blust.session.Keys` (`fn session_secret`, 32+ bytes), then `blust.session.start`, `read`, `end` |
-| `blust.tls` | HTTPS: `blust.tls.listen` around your layer; see `examples/https`. Also needs the `tls` dep, without the `http`, `tls` grant |
+| `blust.tls` | HTTPS: `blust.tls.listen` around your layer; see `examples/https`. Also needs the `tls` dep, without the `http`, `tls` grant, and `provide { tls.Unaudited }` at `main` |
 | `blust.files` | implement `blust.files.Source` (`fn file(state: Self, path: str) -> Option<str>`) |
 | `blust.ratelimit` | implement `blust.ratelimit.Limited` (below), `app.use(blust.ratelimit.throttle)`. One bucket for all clients. Also add `Dep { name: "ratelimit", source: .Blood }` |
 
@@ -207,7 +207,7 @@ One process only, and Ctrl-C cuts open streams. There are no event names or repl
 
 Handlers cannot do I/O, so a layer around the app does it. The app still routes and guards the
 request; the layer fills in the body afterwards. Add to `package.blood`:
-`Dep { name: "bsqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] }`. In `site()` add
+`Dep { name: "bsqlite", source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }`. In `site()` add
 `app.get("/messages", messages)` and `app.post("/messages", messages)`, then replace `main`:
 
 ```blood

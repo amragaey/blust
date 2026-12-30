@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds every server in bench/. Needs blood 0.0.26, go, cargo, node+npm, python3 and clang.
+# Builds every server in bench/. Needs blood 0.0.27, go, cargo, node+npm, python3 and clang.
 # Point GO and CARGO at specific toolchains if they are not on PATH.
 set -eu
 B=$(cd "$(dirname "$0")" && pwd)

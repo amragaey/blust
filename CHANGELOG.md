@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Built and tested on Blood 0.0.27. Root `Grant` entries now carry `source: .Blood`. `blust.tls`
+  takes `tls.Server` and needs a `tls.Tls` layer at `main`. `blust.jwt` still runs as middleware:
+  it checks HS256 with `std.crypto` because handlers cannot declare `needs { crypto.Crypto }`.
+- Call `blust.tls.close(server)` where you called `server.close()`.
+
 ## 0.5.1 (2026-12-30)
 
 - **Security fix:** under `app.listen`, `res.now()` was always 0 (0.2.0 to 0.5.0). Signed-cookie
