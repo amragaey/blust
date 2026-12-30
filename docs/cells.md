@@ -15,7 +15,7 @@ The core stays small. Everything else is a **cell**: a package you plug in only 
 Add a line per cell to the `deps` in your `package.blood`, then `blood pkg lock`:
 
 ```blood
-Dep { name: "blust.cors", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.5.1", path: "cells/cors" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+Dep { name: "blust.cors", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.6.0", path: "cells/cors" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
 ```
 
 ```blood
