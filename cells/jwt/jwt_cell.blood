@@ -27,6 +27,8 @@ pub fn verify<S: Keys + ?Discard>(req: http.Request, mut res: blust.Res, state: 
 priv fn check(header: str, secret: str, now: i64) -> str fails { jwt.Error, std.NotFound } {
     if now == 0 || !header.starts_with("Bearer ") { fail std.NotFound {} }
     let bytes = std.bytes.of_str(secret)
+    // `verify_with` takes any key, so a missing or short secret is refused here.
+    if bytes.len() < 32u64 { fail std.NotFound {} }
     let token = header[7..header.len()].clone()
     let verified = jwt.verify_with(token, ["HS256"], jwt.Validation.new(.HS256, now), 32u64, { _header, input, sig =>
         let mac = std.crypto.hmac_sha256(bytes.view_of(), input)

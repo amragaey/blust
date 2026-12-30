@@ -44,3 +44,50 @@ test "a valid token passes, expired and forged ones do not" {
         assert ask("").0 == 401
     }
 }
+
+// Both tokens are correctly signed with the weak secret, for "admin".
+@derive(Copy)
+struct NoSecret {}
+
+impl Keys for NoSecret {
+    fn secret(state: Self) -> str { "" }
+}
+
+fn me_without(req: http.Request, mut res: blust.Res, state: NoSecret) {
+    res.send(res.local("sub"))
+}
+
+test "a token forged with the empty secret is refused" {
+    let app = blust.App.new(NoSecret {})
+    app.use(verify)
+    app.get("/me", me_without)
+    let res = app.inject(http.TestReq.get("/me")
+        .header("date", "Sun, 27 Dec 2026 00:00:00 GMT")
+        .header("authorization", "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc5ODMyOTY2MH0.oUTiqzWvVAHhSbxAe1EAyQM5AnaDP3PSOUemdPq-cA0"))
+    let status = res.status
+    let _ = app.close()
+    assert status == 401
+}
+
+@derive(Copy)
+struct ShortSecret {}
+
+impl Keys for ShortSecret {
+    fn secret(state: Self) -> str { "x" }
+}
+
+fn me_short(req: http.Request, mut res: blust.Res, state: ShortSecret) {
+    res.send(res.local("sub"))
+}
+
+test "a token forged with the one-byte secret is refused" {
+    let app = blust.App.new(ShortSecret {})
+    app.use(verify)
+    app.get("/me", me_short)
+    let res = app.inject(http.TestReq.get("/me")
+        .header("date", "Sun, 27 Dec 2026 00:00:00 GMT")
+        .header("authorization", "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc5ODMyOTY2MH0.K2XDExnvxeoWtdb46G0Lfldr0G-l9cPBoLgqNbMrsbc"))
+    let status = res.status
+    let _ = app.close()
+    assert status == 401
+}
