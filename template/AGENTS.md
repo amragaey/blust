@@ -151,7 +151,7 @@ fn admin_only(req: http.Request, mut res: blust.Res, state: State) {
 
 ## Server-sent events
 
-Add `Dep { name: "blust.sse", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.5.0", path: "cells/sse" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }` to `deps`. Handlers call `subscribe` and `publish`; `main` serves a layer with
+Add `Dep { name: "blust.sse", source: .Git { url: "https://github.com/amragaey/blust.git", tag: "v0.5.1", path: "cells/sse" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }` to `deps`. Handlers call `subscribe` and `publish`; `main` serves a layer with
 `blust.sse.listen` instead of `app.listen`:
 
 ```blood
