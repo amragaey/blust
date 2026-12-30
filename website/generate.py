@@ -25,7 +25,7 @@ PAGES = {
 
 
 def read(path):
-    return (ROOT / path).read_text()
+    return (ROOT / path).read_text(encoding="utf-8")
 
 
 def relink(text, source):
@@ -56,7 +56,7 @@ def page(slug, title, body, description="", order=None, label=""):
             head.append(f"  label: {label}")
     path = OUT / f"{slug}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(head + ["---", "", body.strip(), ""]))
+    path.write_text("\n".join(head + ["---", "", body.strip(), ""]), encoding="utf-8")
     written.append((slug, title, body.strip()))
 
 
@@ -163,14 +163,14 @@ written = []
 
 # Hand-written pages: front matter is in the file; {{...}} pulls in real code.
 for source in sorted((WEB / "pages").rglob("*.md*")):
-    text = source.read_text().replace("{{base}}", BASE)
+    text = source.read_text(encoding="utf-8").replace("{{base}}", BASE)
     text = re.sub(r"\{\{region:([a-z]+)\}\}", lambda m: region("examples/guide/main.blood", m[1]), text)
     text = re.sub(r"\{\{test:([a-z]+)\}\}", lambda m: region("examples/guide/guide_tests.blood", m[1]), text)
     text = re.sub(r"\{\{section:([^#}]+)#([^}]+)\}\}", lambda m: section(m[1], m[2]), text)
     text = re.sub(r"\{\{file:([^}]+)\}\}", lambda m: code(m[1]), text).replace("{{bars}}", bars())
     target = OUT / source.relative_to(WEB / "pages")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text)
+    target.write_text(text, encoding="utf-8")
     title = re.search(r"^title: (.*)$", text, re.M)[1].strip('"')
     written.append((str(target.relative_to(OUT).with_suffix("")), title, text.split("---", 2)[2].strip()))
 
@@ -238,13 +238,13 @@ for svg in (ROOT / "docs/assets").glob("*.svg"):
     shutil.copy(svg, public / "assets" / svg.name)
     if svg.name.startswith("logo-"):
         # The header logo is on every page: its lines settle instead of moving while you read.
-        (assets / svg.name).write_text(svg.read_text().replace("linear infinite", "linear 3"))
+        (assets / svg.name).write_text(svg.read_text(encoding="utf-8").replace("linear infinite", "linear 3"), encoding="utf-8")
 
-(public / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}{BASE}/sitemap-index.xml\n")
+(public / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}{BASE}/sitemap-index.xml\n", encoding="utf-8")
 pages = [(s, t, b) for s, t, b in written if s != "index"]
 (public / "llms.txt").write_text(
     "# Blust\n\n> A tiny, fast web framework for the Blood programming language (bloodlang), for REST and JSON APIs. "
     "A small core and pluggable cells. Pre-alpha.\n\n## Docs\n\n"
-    + "".join(f"- [{t}]({SITE}{BASE}/{s}/)\n" for s, t, _ in pages))
-(public / "llms-full.txt").write_text("\n\n".join(f"# {t}\n\n{b}" for _, t, b in pages) + "\n")
+    + "".join(f"- [{t}]({SITE}{BASE}/{s}/)\n" for s, t, _ in pages), encoding="utf-8")
+(public / "llms-full.txt").write_text("\n\n".join(f"# {t}\n\n{b}" for _, t, b in pages) + "\n", encoding="utf-8")
 print(f"{len(written)} pages")
