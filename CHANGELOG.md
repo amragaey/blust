@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 (2026-12-30)
 
 - Built and tested on Blood 0.0.27. Root `Grant` entries now carry `source: .Blood`. `blust.tls`
   takes `tls.Server` and needs a `tls.Tls` layer at `main`. `blust.jwt` still runs as middleware:
