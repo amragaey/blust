@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Built and tested on Blood 0.0.27. Root `Grant` entries now carry `source: .Blood`. `blust.tls`
+  takes `tls.Server` and needs a `tls.Tls` layer at `main`. `blust.jwt` still runs as middleware:
+  it checks HS256 with `std.crypto` because handlers cannot declare `needs { crypto.Crypto }`.
 - Faster `app.listen` with pipelined requests (about 3-4%): only the current request is copied, and the
   date is parsed once a second. `req.rx` no longer holds the requests that follow.
 - **Security fix:** under `app.listen`, `res.now()` was always 0 (0.2.0 to 0.5.0). Signed-cookie

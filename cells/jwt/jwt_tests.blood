@@ -11,7 +11,7 @@ fn me(req: http.Request, mut res: blust.Res, state: Site) {
     res.send(res.local("sub"))
 }
 
-fn token(sub: str, exp: i64, secret: str) -> str fails { jwt.Error } {
+fn token(sub: str, exp: i64, secret: str) -> str needs { crypto.Crypto } fails { jwt.Error } {
     let bytes = std.bytes.of_str(secret)
     let header = jwt.Header { alg: .HS256 }
     let claims = jwt.Claims { sub: .Some(sub.clone()), exp: .Some(exp) }
@@ -34,11 +34,13 @@ fn ask(auth: str) -> (u16, str) {
 const NOW: i64 = 1798329600
 
 test "a valid token passes, expired and forged ones do not" {
-    let secret = std.text.repeat("test-key", 4u64)
-    let good = ask("Bearer ${token("ada", NOW + 60, secret)?}")
-    assert good.0 == 200 && good.1 == "ada"
-    assert ask("Bearer ${token("ada", NOW - 3600, secret)?}").0 == 401
-    assert ask("Bearer ${token("ada", NOW + 60, std.text.repeat("bad-key!", 4u64))?}").0 == 401
-    assert ask("Bearer nonsense").0 == 401
-    assert ask("").0 == 401
+    provide { crypto.Unaudited } {
+        let secret = std.text.repeat("test-key", 4u64)
+        let good = ask("Bearer ${token("ada", NOW + 60, secret)?}")
+        assert good.0 == 200 && good.1 == "ada"
+        assert ask("Bearer ${token("ada", NOW - 3600, secret)?}").0 == 401
+        assert ask("Bearer ${token("ada", NOW + 60, std.text.repeat("bad-key!", 4u64))?}").0 == 401
+        assert ask("Bearer nonsense").0 == 401
+        assert ask("").0 == 401
+    }
 }

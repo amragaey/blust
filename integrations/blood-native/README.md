@@ -13,7 +13,7 @@ not affiliated with Blust.
 
 ```sh
 git clone https://github.com/amragaey/blust && cd blust/examples/notes
-blood run            # Blood 0.0.26
+blood run            # Blood 0.0.27
 ```
 
 ## The app

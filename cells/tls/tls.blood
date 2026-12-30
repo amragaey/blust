@@ -1,31 +1,37 @@
 /// HTTPS without a proxy: put your app in a layer, then `blust.tls.listen(8443u16, server)?`.
 ///
 /// Your `package.blood` also needs `Dep { name: "tls", source: .Blood, caps: [.Fs] }`, and you
-/// must delete the `Grant { via: ["http", "tls"], ... }` line: Blood refuses both at once.
+/// must delete the `Grant { source: .Blood, via: ["http", "tls"], ... }` line: Blood refuses both
+/// at once. Provide `tls.Unaudited` (or another `tls.Tls` layer) at `main` and in tests.
 ///
 /// TLS 1.3 and HTTP/1.1 only. **Blood's TLS is unaudited**: use a proven proxy in production.
 namespace blust.tls
 
 /// Builds the server identity from PEM text: the certificate chain (leaf first), its private
 /// key, and the host names it answers for.
-pub fn server(cert_pem: str, key_pem: str, move names: Vec<str>) -> tls.TlsServer fails { tls.ServerConfigError } {
+pub fn server(cert_pem: str, key_pem: str, move names: Vec<str>) -> tls.Server needs { tls.Tls } fails { tls.Error, tls.ServerConfigError } {
     let cert = std.bytes.of_str(cert_pem)
     let key = std.bytes.of_str(key_pem)
     let identity = tls.ServerIdentity.from_pem(cert.view_of(), key.view_of(), move names)?
-    tls.TlsServer.from_config(tls.ServerConfig { identities: [identity], alpn: ["http/1.1"] })?
+    tls.Tls.open_server(tls.ServerConfig { identities: [identity], alpn: ["http/1.1"] })?
+}
+
+/// Releases a server created by `server`.
+pub fn close(move server: tls.Server) needs { tls.Tls } {
+    tls.Tls.close_server(move server)
 }
 
 /// Serves the provided `http.App` layer over HTTPS on every interface until Ctrl-C or SIGTERM.
 /// The layer calls `blust.catch_all` in `routes` and `app.respond` in `handle`.
-pub fn listen(port: u16, move server: tls.TlsServer)
-    needs { http.App, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals, std.sys.Random }
+pub fn listen(port: u16, move server: tls.Server)
+    needs { http.App, tls.Tls, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Signals, std.sys.Random }
     fails { std.sys.IoError, http.RouteConflict }
 {
     let (bound, handle) = try {
         http.BoundServer.bind(http.ServerConfig { addr: http.ANY_ADDR, port })?
     } catch {
         e => {
-            server.close()
+            tls.Tls.close_server(move server)
             fail e
         },
     }
@@ -34,7 +40,7 @@ pub fn listen(port: u16, move server: tls.TlsServer)
         std.sys.Signals.open([.Int, .Term])?
     } catch {
         e => {
-            server.close()
+            tls.Tls.close_server(move server)
             bound.close()
             fail e
         },

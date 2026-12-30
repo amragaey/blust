@@ -1,15 +1,31 @@
 namespace blust.tls
 
-fn refused(cert: str, key: str) -> bool {
-    match try server(cert, key, ["localhost"]) {
-        .Ok(built) => {
-            built.close()
-            false
-        }
-        .Err(_) => true,
+fn refused(cert: str, key: str) -> bool needs { tls.Tls } {
+    let built = try {
+        server(cert, key, ["localhost"])?
+    } catch {
+        tls.ServerConfigError.EmptyChain
+        | tls.ServerConfigError.ChainTooLarge
+        | tls.ServerConfigError.BadPem
+        | tls.ServerConfigError.EncryptedKey
+        | tls.ServerConfigError.UnsupportedKey
+        | tls.ServerConfigError.KeyMismatch
+        | tls.ServerConfigError.BadChain { .. }
+        | tls.ServerConfigError.BadFallback
+        | tls.ServerConfigError.BadName
+        | tls.Error.Cert { .. }
+        | tls.Error.Alert { .. }
+        | tls.Error.Protocol { .. }
+        | tls.Error.Truncated { .. }
+        | tls.Error.Io { .. }
+        | tls.Error.Disabled => return true,
     }
+    close(move built)
+    false
 }
 
 test "text that is not a certificate is refused" {
-    assert refused("not a certificate", "not a key")
+    provide { tls.Unaudited } {
+        assert refused("not a certificate", "not a key")
+    }
 }

@@ -38,14 +38,14 @@ fn pem(variable: str, fallback: str) -> str needs { std.sys.Env, std.sys.Fs } fa
     text
 }
 
-pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.ServerConfigError } {
-    provide { std.sys.Host } {
+pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.Error, tls.ServerConfigError } {
+    provide { std.sys.Host, tls.Unaudited } {
         let server = blust.tls.server(pem("TLS_CERT", "cert.pem")?, pem("TLS_KEY", "key.pem")?, ["localhost"])?
         let app = site()
         let built: Option<()> = try app.build()
         if built is .None {
             shut_down(move app)
-            server.close()
+            blust.tls.close(move server)
             return
         }
         provide { Web(move app) } { blust.tls.listen(8443u16, move server)? }
