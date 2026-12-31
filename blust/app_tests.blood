@@ -35,6 +35,18 @@ test "middleware that does not call next ends the request" {
     let _ = app.close()
 }
 
+priv fn city(req: http.Request, mut res: Res, key: str) {
+    res.send(param(req, "miejscowość"))
+}
+
+test "parameter names can contain non-ASCII letters" {
+    let app = App.new("")
+    app.get("/cities/:miejscowość", city)
+    let res = app.inject(http.TestReq.get("/cities/Krakow"))
+    assert text(res) == "Krakow"
+    let _ = app.close()
+}
+
 test "parameters are read by name, in either syntax" {
     let app = demo()
     let res = app.inject(http.TestReq.get("/users/ada/posts/7").header("x-key", "s3cret"))
