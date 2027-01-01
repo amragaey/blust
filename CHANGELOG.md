@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2027-01-01)
 
 - Built and tested on Blood 0.0.30. No changes to Blust's API. On ARM (including Apple silicon),
   Blood now needs Clang 18 or Apple Clang 17, or newer.
