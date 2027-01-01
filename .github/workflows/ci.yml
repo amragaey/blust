@@ -15,11 +15,11 @@ jobs:
       BLOOD_TOOLCHAIN: local
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Install Blood 0.0.27 (checksum pinned)
+      - name: Install Blood 0.0.30 (checksum pinned)
         run: |
-          file=blood-0.0.27-linux-x86_64.tar.gz
-          curl -sSfLO "https://github.com/anomalyco/blood/releases/download/v0.0.27/$file"
-          echo "cf8ed8424b7a6bf28425c3464ba9f4d4c005bd0a3c424a14df612ece0e28878a  $file" | shasum -a 256 -c -
+          file=blood-0.0.30-linux-x86_64.tar.gz
+          curl -sSfLO "https://github.com/anomalyco/blood/releases/download/v0.0.30/$file"
+          echo "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab  $file" | shasum -a 256 -c -
           mkdir "$RUNNER_TEMP/blood" && tar -xzf "$file" -C "$RUNNER_TEMP/blood" && rm "$file"
           echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
       - run: blood pkg fetch

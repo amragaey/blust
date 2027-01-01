@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Built and tested on Blood 0.0.30. No changes to Blust's API. On ARM (including Apple silicon),
+  Blood now needs Clang 18 or Apple Clang 17, or newer.
+- Requests sent one at a time are about 8% slower than on Blood 0.0.27, measured on an Apple M4 Max.
+  Blood's own `pkg/http` server slowed by about 5% in the same test. Pipelined speed is unchanged.
+- `param` no longer stops the program when a route's parameter name has non-English letters.
+
 ## 0.6.0 (2026-12-30)
 
 - Built and tested on Blood 0.0.27. Root `Grant` entries now carry `source: .Blood`. `blust.tls`
