@@ -12,7 +12,7 @@
 <p align="center">Blust is a tiny, fast web framework for the Blood programming language (bloodlang), for HTTP and JSON APIs.<br>
 The core only routes; CORS, auth, sessions, TLS and the rest are cells you plug in.</p>
 
-<p align="center"><a href="https://github.com/amragaey/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/amragaey/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.27"><img alt="Blood 0.0.27" src="https://img.shields.io/badge/Blood-0.0.27-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
+<p align="center"><a href="https://github.com/amragaey/blust/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/amragaey/blust/actions/workflows/ci.yml/badge.svg"></a> <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-e11d48"></a> <a href="https://github.com/anomalyco/blood/releases/tag/v0.0.30"><img alt="Blood 0.0.30" src="https://img.shields.io/badge/Blood-0.0.30-0b0b0b"></a> <a href="#quickstart"><img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange"></a></p>
 
 <p align="center"><a href="https://blust.dev/"><b>Docs</b></a> · <a href="#quickstart">Quickstart</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#features">Features</a> · <a href="#api">API</a> · <a href="#cells">Cells</a> · <a href="#coming-from-express">From Express</a> · <a href="#philosophy">Philosophy</a> · <a href="#contributing">Contributing</a></p>
 
@@ -84,7 +84,7 @@ Don't trust us, run it: `sh bench/build.sh && python3 -I bench/run.py`
 
 ## Quickstart
 
-You need [Blood v0.0.27](https://github.com/anomalyco/blood/releases/tag/v0.0.27) on your
+You need [Blood v0.0.30](https://github.com/anomalyco/blood/releases/tag/v0.0.30) on your
 `PATH`, and the Clang it asks for.
 
 ### Add it to your app

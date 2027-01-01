@@ -83,7 +83,7 @@ Stored functions cannot capture values, so settings come from a trait on the app
 
 ## Check it
 
-From the repository root, with [Blood v0.0.27](https://github.com/anomalyco/blood/releases/tag/v0.0.27):
+From the repository root, with [Blood v0.0.30](https://github.com/anomalyco/blood/releases/tag/v0.0.30):
 
 ```sh
 blood pkg lock
